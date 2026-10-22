@@ -1,0 +1,40 @@
+:root {
+  --ink: #11110f;
+  --saffron: #f5c033;
+  --tomato: #ee3239;
+  --leaf: #afc078;
+  --muted: #696961;
+  --line: #e6e3da;
+  --paper: #fbfaf6;
+  --sans: 'Segoe UI', Arial, sans-serif;
+  --heading: 'Segoe UI', Arial, sans-serif;
+
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--paper);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  font-optical-sizing: auto;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+::selection {
+  color: var(--ink);
+  background: var(--saffron);
+}
