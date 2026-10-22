@@ -1,8 +1,8 @@
 # TMC Pickup Ordering
 
-Pickup-only ordering website for TMC, Mississauga. The local storefront includes the supplied 43-item menu and prices in `src/App.tsx`, food photos, category filters, search, and a preview cart with quantity controls and a subtotal in Canadian dollars before tax. Visible branding remains **TMC** until the owner confirms the full name.
+Pickup-only ordering website for TMC, Mississauga. The Stitch-inspired homepage includes a food hero, featured menu items, quick-add side, category browsing, and pickup/location details. The full storefront preserves the supplied 43-item menu and prices in `src/App.tsx`, food photos, category filters, search, and a preview cart with quantity controls and a subtotal in Canadian dollars before tax. Visible branding remains **TMC** until the owner confirms the full name.
 
-Checkout is disabled. Stripe, customer details, email, admin controls, kitchen orders, and actual pickup scheduling are **not implemented yet**. The ASAP/Schedule buttons are currently preview controls only; they do not reserve a pickup time.
+Checkout is disabled. Stripe, customer details, email, admin controls, kitchen orders, and actual pickup scheduling are **not implemented yet**. The homepage's 30-minute pickup text describes the planned estimate; it does not reserve a pickup time. Home and Pickup Menu use hash navigation (`#home` and `#menu`) and share the same preview cart.
 
 ## Approved starting architecture
 
@@ -71,6 +71,6 @@ No secrets are needed for the scaffold. When a provider is added, use local `.de
 - Project has its own local Git repository.
 - GitHub remote: [The-Masala-Coder](https://github.com/nishisurti2608/The-Masala-Coder).
 - React + Vite storefront and local Worker/D1 foundation are present.
-- Preview cart tests cover exact cent calculations, independent quantity updates, and removing the final selection. Run with Node.js 22.6 or newer (Node.js 22 may print an experimental type-stripping notice).
+- Automated tests cover homepage menu prices and preview notices, exact cart calculations, independent quantity updates, and removing the final selection. Run with Node.js 22.6 or newer (Node.js 22 may print an experimental type-stripping notice).
 - Local cart keyboard checks and remaining implementation decisions are recorded in [`docs/IMPLEMENTATION_PROGRESS.md`](docs/IMPLEMENTATION_PROGRESS.md).
 - Cloudflare Workers Free + D1 Free is the selected starting tier. Public deployment and live payments require separate explicit release approval.

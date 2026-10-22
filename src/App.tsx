@@ -1,5 +1,7 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { changePreviewQuantity, previewLineCents, previewSubtotalCents } from './previewCart'
+import { HomePage, PickupDetails } from './HomePage'
+import { Icon } from './Icon'
 import './App.css'
 
 type MenuItem = { id: string; name: string; category: string; price: number; image?: string }
@@ -69,7 +71,22 @@ function App() {
   const [search, setSearch] = useState('')
   const [cart, setCart] = useState<Record<string, number>>({})
   const cartDialog = useRef<HTMLDialogElement>(null)
-  const [scheduleMode, setScheduleMode] = useState<'asap' | 'later'>('asap')
+  const [view, setView] = useState(() => window.location.hash === '#menu' ? 'menu' : 'home')
+  useEffect(() => {
+    const updateView = () => {
+      const hash = window.location.hash
+      if (hash === '#menu') setView('menu')
+      else if (['', '#home', '#visit', '#categories'].includes(hash)) setView('home')
+    }
+    window.addEventListener('hashchange', updateView)
+    return () => window.removeEventListener('hashchange', updateView)
+  }, [])
+  const browseMenu = (selectedCategory = 'All items') => {
+    setCategory(selectedCategory)
+    setSearch('')
+    setView('menu')
+  }
+
 
   const visibleItems = useMemo(() => menuItems.filter((item) => {
     const matchesCategory = category === 'All items' || item.category === category
@@ -84,62 +101,33 @@ function App() {
   const closeCart = () => cartDialog.current?.close()
 
   return (
-    <main className="site-shell">
-      <div className="pickup-strip">
-        <span><b>PICKUP ONLY</b><span className="strip-divider">·</span>1725 Matheson Blvd Unit #3, Mississauga, ON</span>
-        <a href="tel:+16478768813">Call (647) 876-8813</a>
-      </div>
-
+    <div className="site-shell" id="home">
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="site-header">
-        <a className="brand" href="#top" aria-label="TMC home">
-          <span className="brand-mark" aria-hidden="true">TMC</span>
-          <span className="brand-copy"><strong>TMC</strong><small>MISSISSAUGA · PICKUP</small></span>
-        </a>
-        <nav className="main-nav" aria-label="Main navigation">
-          <a className="nav-active" href="#menu">Pickup menu</a>
-          <a href="#visit">Visit us</a>
-        </nav>
-        <button className="cart-button" type="button" onClick={() => cartDialog.current?.showModal()} aria-label={`Open preview cart, ${cartCount} items`}>
-          <span aria-hidden="true">▣</span><span>Cart</span><b>{cartCount}</b>
-        </button>
+        <div className="header-inner content-width">
+          <a className="brand" href="#home" onClick={() => setView('home')} aria-label="TMC home"><span className="brand-mark" aria-hidden="true">tmc.</span><strong>TMC</strong></a>
+          <span className="pickup-brand-badge"><span /> STORE PICKUP ONLY</span>
+          <nav className="main-nav" aria-label="Main navigation">
+            <a href="#home" aria-current={view === 'home' ? 'page' : undefined} onClick={() => setView('home')}>Home</a>
+            <a href="#menu" aria-current={view === 'menu' ? 'page' : undefined} onClick={() => browseMenu()}>Pickup Menu</a>
+            <a href="#visit" onClick={() => setView('home')}>Visit Us</a>
+          </nav>
+          <button className="cart-button" type="button" onClick={() => cartDialog.current?.showModal()} aria-label={`Open preview cart, ${cartCount} items`}><Icon name="bag" /><span>${(cartTotalCents / 100).toFixed(2)}</span><b>{cartCount}</b></button>
+          <a className="header-phone" href="tel:+16478768813" aria-label="Call TMC"><Icon name="phone" /></a>
+        </div>
       </header>
-
-      <section className="preview-note" role="status">
-        <span className="note-icon" aria-hidden="true">✳</span>
-        <div><strong>Menu loaded</strong><span>These items and prices came from your list. Online payment is not enabled yet, so this preview cannot place an order.</span></div>
-        <span className="preview-badge">PICKUP MENU</span>
-      </section>
-
-      <section className="order-controls" aria-label="Pickup timing">
-        <div className="mode-tabs" role="group" aria-label="Pickup timing option">
-          <button className={scheduleMode === 'asap' ? 'mode-selected' : ''} onClick={() => setScheduleMode('asap')} type="button"><span>⚡</span> ASAP</button>
-          <button className={scheduleMode === 'later' ? 'mode-selected' : ''} onClick={() => setScheduleMode('later')} type="button"><span>◷</span> Schedule for later</button>
-        </div>
-        <div className="ready-copy"><span className="online-dot" />{scheduleMode === 'asap' ? 'Ready in about 30 minutes' : '30-minute pickup windows for later today'}</div>
-        <span className="pickup-chip">Store pickup</span>
-      </section>
-
-      <section className="menu-intro" id="top">
-        <div className="intro-copy">
-          <p className="eyebrow">TMC · MISSISSAUGA</p>
-          <h1>Good food, ready<br /><span>when you are.</span></h1>
-          <p>Choose from your pickup menu and collect your order at our Mississauga location.</p>
-          <a className="intro-link" href="#menu">Browse the menu <span aria-hidden="true">↓</span></a>
-        </div>
-        <div className="intro-art" aria-label="TMC Paneer Royal burger">
-          <img src="/images/paneer-royal.webp" alt="Paneer Royal burger" />
-          <div className="art-sticker"><span>MADE FRESH</span><b>for pickup</b></div>
-        </div>
-      </section>
-
-      <section className="menu-section" id="menu">
+      <div className="pickup-strip"><div className="content-width"><span><Icon name="pin" /><b>Pickup Only</b><span className="strip-location"> · Mississauga (1725 Matheson Blvd #3)</span><strong>No Delivery Available</strong></span><span className="pickup-estimate"><span />ASAP · about 30 mins*</span></div></div>
+      <div className="preview-banner content-width" role="status"><strong>MENU PREVIEW</strong><span>Explore your favourites. Online checkout is not enabled; no orders or payments are taken.</span></div>
+      <main id="main-content">
+      {view === 'home' ? <HomePage items={menuItems} categories={categories} onBrowse={browseMenu} onAdd={addItem} /> : <>
+      <section className="menu-section content-width" id="menu">
         <div className="section-heading">
-          <div><p className="eyebrow">FROM OUR KITCHEN</p><h2>Pickup menu</h2></div>
+          <div><p className="eyebrow">FROM OUR KITCHEN</p><h1>Pickup menu</h1></div>
           <p className="menu-subtitle">Browse the menu, then add your picks to the preview cart.</p>
         </div>
         <div className="menu-tools">
           <div className="category-tabs" role="group" aria-label="Filter menu by category">
-            {categories.map((item) => <button key={item} className={category === item ? 'category-active' : ''} onClick={() => setCategory(item)} type="button">{item}</button>)}
+            {categories.map((item) => <button key={item} className={category === item ? 'category-active' : ''} aria-pressed={category === item} onClick={() => setCategory(item)} type="button">{item}</button>)}
           </div>
           <label className="search-box"><span aria-hidden="true">⌕</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search menu" aria-label="Search menu" /></label>
         </div>
@@ -161,14 +149,18 @@ function App() {
         </div> : <div className="no-results">No menu items match “{search}”.</div>}
       </section>
 
-      <section className="pickup-details" id="visit">
-        <div className="detail-icon" aria-hidden="true">⌖</div>
-        <div><p className="eyebrow">PICKUP IN MISSISSAUGA</p><h2>Come by when it’s ready.</h2><p>1725 Matheson Blvd Unit #3, Mississauga, ON L4W 1Z1</p></div>
-        <div className="hours"><strong>Hours</strong><span>Mon–Sat · 10:00 a.m.–1:00 a.m.</span><span>Sunday · 11:00 a.m.–1:00 a.m.</span></div>
-        <a className="phone-button" href="tel:+16478768813">Call the restaurant ↗</a>
-      </section>
-
-      <footer className="site-footer"><span>© {new Date().getFullYear()} TMC</span><span>Pickup only · Mississauga, Ontario</span></footer>
+      </>}
+      <PickupDetails onBrowse={() => browseMenu()} />
+      </main>
+      <footer className="site-footer content-width">
+        <div className="footer-grid">
+          <div><a className="footer-brand" href="#home" onClick={() => setView('home')}>TMC <span>PICKUP ONLY</span></a><p>Indian street food favourites.<br />Your next pickup starts here.</p></div>
+          <div><h3>Location &amp; Contact</h3><p>1725 Matheson Blvd Unit #3<br />Mississauga, ON L4W 1Z1</p><p>Phone: <a href="tel:+16478768813">(647) 876-8813</a></p></div>
+          <div><h3>Kitchen Hours</h3><p>Mon–Sat: 10:00 a.m.–1:00 a.m.<br />Sun: 11:00 a.m.–1:00 a.m.</p><span className="footer-timezone">America/Toronto</span></div>
+          <div className="footer-nav"><h3>Quick Navigation</h3><a href="#home" onClick={() => setView('home')}>Home</a><a href="#menu" onClick={() => browseMenu()}>Pickup Menu</a><a href="#visit" onClick={() => setView('home')}>Visit Us</a></div>
+        </div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} TMC. Pickup orders only at our Mississauga kitchen.</span><span>Menu preview · Checkout not enabled</span></div>
+      </footer>
 
       <dialog ref={cartDialog} className="drawer-backdrop" aria-labelledby="cart-heading" onClick={(event) => {
         if (event.target === event.currentTarget) closeCart()
@@ -195,7 +187,7 @@ function App() {
           </>}
         </div>
       </dialog>
-    </main>
+    </div>
   )
 }
 

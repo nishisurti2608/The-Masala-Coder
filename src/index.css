@@ -5,9 +5,9 @@
   --leaf: #afc078;
   --muted: #696961;
   --line: #e6e3da;
-  --paper: #fbfaf6;
-  --sans: 'Segoe UI', Arial, sans-serif;
-  --heading: 'Segoe UI', Arial, sans-serif;
+  --paper: #FAF8F5;
+  --sans: 'Plus Jakarta Sans', 'Segoe UI', Arial, sans-serif;
+  --heading: 'Outfit', 'Segoe UI', Arial, sans-serif;
 
   font-family: var(--sans);
   color: var(--ink);
