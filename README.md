@@ -1,6 +1,8 @@
 # TMC Pickup Ordering
 
-New pickup-only ordering website for TMC (The Masala Order), Mississauga. This repository currently contains the project scaffold and a temporary branded holding page. Checkout, Stripe, menu management, kitchen orders, and the admin dashboard are **not implemented yet**.
+Pickup-only ordering website for TMC, Mississauga. The local storefront includes the supplied 43-item menu and prices in `src/App.tsx`, food photos, category filters, search, and a preview cart with quantity controls and a subtotal in Canadian dollars before tax. Visible branding remains **TMC** until the owner confirms the full name.
+
+Checkout is disabled. Stripe, customer details, email, admin controls, kitchen orders, and actual pickup scheduling are **not implemented yet**. The ASAP/Schedule buttons are currently preview controls only; they do not reserve a pickup time.
 
 ## Approved starting architecture
 
@@ -16,18 +18,18 @@ The current phase documents are in [`docs/`](docs/README.md). Work must remain w
 
 ## Run locally
 
-Requirements: Node.js 22 or newer and npm.
+Requirements: Node.js 22.6 or newer and npm.
 
 ```sh
 npm install
 npm run dev
 ```
 
-The holding page calls `GET /api/health` to confirm the local Worker is answering. No customer ordering or payment takes place.
+Open the local URL printed by Vite. `GET /api/health` checks that the local Worker can query D1. No customer ordering or payment takes place.
 
 The Worker compatibility date is pinned to `2026-10-19`, which the installed local runtime supports. When updating it, verify that `npm run dev` and `npm run preview` can start with the installed Cloudflare tooling.
 
-After applying the local migration and starting the dev server, verify the scaffold:
+After applying the local migration and starting the dev server, verify the scaffold (use the port printed by Vite):
 
 ```sh
 curl --fail http://127.0.0.1:5173/api/health
@@ -51,6 +53,7 @@ The `database_id` in `wrangler.jsonc` is a zero UUID placeholder. It is intentio
 
 ```sh
 npm run lint
+npm test
 npm run build
 npm run preview
 ```
@@ -67,5 +70,7 @@ No secrets are needed for the scaffold. When a provider is added, use local `.de
 
 - Project has its own local Git repository.
 - GitHub remote: [The-Masala-Coder](https://github.com/nishisurti2608/The-Masala-Coder).
-- `main` application features are not started.
-- No Cloudflare account has been connected and no service is deployed.
+- React + Vite storefront and local Worker/D1 foundation are present.
+- Preview cart tests cover exact cent calculations, independent quantity updates, and removing the final selection. Run with Node.js 22.6 or newer (Node.js 22 may print an experimental type-stripping notice).
+- Local cart keyboard checks and remaining implementation decisions are recorded in [`docs/IMPLEMENTATION_PROGRESS.md`](docs/IMPLEMENTATION_PROGRESS.md).
+- Cloudflare Workers Free + D1 Free is the selected starting tier. Public deployment and live payments require separate explicit release approval.
