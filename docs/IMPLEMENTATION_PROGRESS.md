@@ -45,8 +45,26 @@ Owner request: build the About Us page from `stitch_tmc_pickup_ordering_website 
 
 Validation: six automated tests pass, including an About component rendering check for preview notices, menu/location/phone links, and removal of sample placeholder/unsupported claims. Lint and production build pass. Chrome desktop and phone-width checks pass: About direct reload, active navigation, CTA menu navigation (43 items), location scroll below the sticky header, shared $8.99 cart across views, disabled checkout, image loading, and no horizontal overflow. No dependency, account, payment, or public deployment changes.
 
-## Next steps and decisions
+## Step 4: ordering foundation and checkout review
 
-Next small feature: implement and test pickup-time preview against FR-030–037, with Toronto timezone, Sunday hours, cutoff, midnight, and daylight-saving cases. Resolve the precise last scheduled window and after-midnight interpretation before enabling scheduling at checkout; do not infer these from draft design examples.
+Owner asked to proceed with ordering and confirmed: add **13% Ontario HST to all listed menu prices at checkout**. The owner has no Stripe account yet. This authorizes local implementation, not live payment or deployment.
 
-Before payment implementation with the real menu, confirm tax treatment (included versus added, applicable rules) and any fees. Before email integration, select the sender/provider and restaurant backup inbox. Addition ready-time rules, data retention, cancellation wording, final menu acceptance, and full-brand-name confirmation remain open for their applicable stages. These do not block this preview-cart step.
+Requirement links: **FR-001/002** guest details; **FR-005** pickup only; **FR-010/012/013** stored menu and availability validation; **FR-021–023, NFR-002/003/007** no browser-authorized payment/order, no unsafe pricing fallback, no card or contact persistence in this step. These are partial foundations, not completed acceptance criteria.
+
+- Add local menu migration `0002_menu_snapshot.sql` with all six categories and 43 supplied items. Prices, names, and existing photo paths are unchanged. The snapshot includes the current local `aloo-puff` internal ID to stay aligned with the owner's existing local edit; no menu name or price was changed. This must stay aligned if the work is later committed/pushed.
+- Add read-only `POST /api/cart/quote`: accept item IDs and integer quantities; calculate solely from D1 prices; reject missing/inactive/out-of-stock items, inactive categories, duplicate IDs, invalid quantities, and malformed/oversized JSON. Prepared bindings are used for all item IDs.
+- Return integer subtotal, 13% HST rounded once per subtotal to the nearest cent (half up), and CAD total. Browser prices/taxes/totals are ignored. Every successful quote explicitly reports `checkoutEnabled: false`. Responses are not cached. Database errors return 503 with no total or internal error details.
+- Add the cart's guest checkout review form. Validate required name, mobile, and email. Only item IDs and quantities are sent to the quote endpoint; guest details remain in the temporary form and clear on back/close, including Escape. Show the database-calculated HST breakdown. Payment stays disabled even after a successful quote.
+- Do not create pending or confirmed orders, Stripe sessions, kitchen tickets, or customer emails. Quote availability does not claim the kitchen is connected, ordering is open, or a pickup window is reserved; those gates are still required before checkout.
+
+Validation: 15 automated tests pass. These include actual SQLite execution of both migrations and a menu-parity comparison, forged browser prices, half-cent tax rounding, stock/inactive checks, corrupt/unavailable storage, request bounds, guest validation, and unavailable checkout/webhook/kitchen routes. Lint and production build pass. Migration applied to **local D1 only**. Actual local Cloudflare quote confirmed $15.48 subtotal + $2.01 HST = $17.49. Desktop/phone browser review confirmed required fields, successful quote, cleared form details, and no horizontal overflow. No payment/order/customer rows were created in integration tests.
+
+Platform verification: [D1 prepared statements](https://developers.cloudflare.com/d1/worker-api/prepared-statements/), [migrations](https://developers.cloudflare.com/d1/reference/migrations/), and [local development](https://developers.cloudflare.com/d1/best-practices/local-development/). Stripe setup should follow [Stripe testing guidance](https://docs.stripe.com/testing); no credentials are required or stored by this step.
+
+## Remaining ordering work
+
+Next: owner creates a Stripe account, then configure secret test credentials outside browser code and Git. Build pending checkout persistence, signature-verified/idempotent payment processing, kitchen/admin authentication and order queue, pause/stock controls, laptop connectivity checks, email, and recovery before enabling real ordering.
+
+Implement and test pickup-time rules against FR-030–037, with Toronto timezone, Sunday hours, cutoff, midnight, and daylight-saving cases. Resolve the precise last scheduled window and after-midnight interpretation before enabling scheduling at checkout; do not infer these from draft design examples.
+
+Tax direction is now confirmed as 13% added to all listed menu prices; do not infer additional fees. Before email integration, select the sender/provider and restaurant backup inbox. Addition ready-time rules, data retention, cancellation wording, final menu acceptance, and full-brand-name confirmation remain open for their applicable stages.

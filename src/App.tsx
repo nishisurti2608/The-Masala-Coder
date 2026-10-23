@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { changePreviewQuantity, previewLineCents, previewSubtotalCents } from './previewCart'
 import { HomePage, PickupDetails } from './HomePage'
 import { AboutPage } from './AboutPage'
+import { CheckoutReview } from './CheckoutReview'
 import { Icon } from './Icon'
 import './App.css'
 
@@ -11,7 +12,7 @@ const categories = ['All items', 'Snacks', 'Burgers & fries', 'Chinese', 'Combos
 
 // Prices and item names below are transcribed from the restaurant's supplied menu.
 const menuItems: MenuItem[] = [
-  { id: 'aloo-fat', name: 'Aloo Fat', category: 'Snacks', price: 2.99 },
+  { id: 'aloo-puff', name: 'Aloo Fat', category: 'Snacks', price: 2.99 },
   { id: 'amul-cheese-puff', name: 'Amul Cheese Puff', category: 'Snacks', price: 4.99 },
   { id: 'amul-cheese-dabeli', name: 'Amul Cheese Dabeli', category: 'Snacks', price: 4.99 },
   { id: 'dabeli-one', name: 'Dabeli', category: 'Snacks', price: 3.99 },
@@ -72,6 +73,7 @@ function App() {
   const [search, setSearch] = useState('')
   const [cart, setCart] = useState<Record<string, number>>({})
   const cartDialog = useRef<HTMLDialogElement>(null)
+  const [reviewOpen, setReviewOpen] = useState(false)
   const [view, setView] = useState(() => window.location.hash === '#about' ? 'about' : window.location.hash === '#menu' ? 'menu' : 'home')
   useEffect(() => {
     const updateView = () => {
@@ -108,7 +110,10 @@ function App() {
 
   const addItem = (id: string) => setCart((current) => changePreviewQuantity(current, id, 1))
   const removeItem = (id: string) => setCart((current) => changePreviewQuantity(current, id, -1))
-  const closeCart = () => cartDialog.current?.close()
+  const closeCart = () => {
+    cartDialog.current?.close()
+    setReviewOpen(false)
+  }
 
   return (
     <div className="site-shell" id="home">
@@ -173,12 +178,12 @@ function App() {
         <div className="footer-bottom"><span>© {new Date().getFullYear()} TMC. Pickup orders only at our Mississauga kitchen.</span><span>Menu preview · Checkout not enabled</span></div>
       </footer>
 
-      <dialog ref={cartDialog} className="drawer-backdrop" aria-labelledby="cart-heading" onClick={(event) => {
+      <dialog ref={cartDialog} className="drawer-backdrop" aria-labelledby="cart-heading" onClose={() => setReviewOpen(false)} onClick={(event) => {
         if (event.target === event.currentTarget) closeCart()
       }}>
         <div className="cart-drawer">
           <div className="drawer-heading"><div><p className="eyebrow">PREVIEW ONLY</p><h2 id="cart-heading">Pickup cart</h2></div><button className="close-button" type="button" onClick={closeCart} aria-label="Close cart" autoFocus>×</button></div>
-          {cartCount === 0 ? <div className="empty-cart"><span aria-hidden="true">▣</span><p>Your cart is empty.</p><button className="add-button" type="button" onClick={closeCart}>Browse menu</button></div> : <>
+          {reviewOpen && cartCount > 0 ? <CheckoutReview cart={cart} onBack={() => setReviewOpen(false)} /> : cartCount === 0 ? <div className="empty-cart"><span aria-hidden="true">▣</span><p>Your cart is empty.</p><button className="add-button" type="button" onClick={closeCart}>Browse menu</button></div> : <>
             <div className="cart-lines">{menuItems.filter((item) => cart[item.id]).map((item) => (
               <div className="cart-line" key={item.id}>
                 <div className="cart-line-details">
@@ -194,6 +199,7 @@ function App() {
             ))}</div>
             <div className="cart-total" aria-live="polite" aria-atomic="true"><span>Subtotal (CAD, before tax)</span><strong>${(cartTotalCents / 100).toFixed(2)}</strong></div>
             <div className="checkout-block"><strong>Online checkout is not connected yet</strong><span>This is a menu preview only. No payment will be taken and no order will be sent to the kitchen.</span></div>
+            <button className="button-primary" style={{ marginTop: 12 }} type="button" onClick={() => setReviewOpen(true)}>Review pickup details</button>
             <button className="checkout-disabled" type="button" disabled>Checkout not enabled</button>
           </>}
         </div>

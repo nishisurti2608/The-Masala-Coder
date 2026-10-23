@@ -170,7 +170,7 @@ Before launch, demonstrate: checkout blocked during API/DB failure, payment succ
 | D-006 | Dashboard presence threshold | Proposed heartbeat every 30 seconds; considered stale after 90 seconds | Owner review and test |
 | D-007 | Email provider and alert inbox | Unselected | Before integration |
 | D-008 | Domain | Use Cloudflare provider hostname during initial testing; custom domain optional and owner-cost-approved | Before public launch |
-| D-009 | Taxes and any service fees | Not specified in SRS; price/tax treatment must be confirmed before checkout implementation | Before payment test with real menu |
+| D-009 | Taxes and any service fees | Owner confirmed 13% Ontario HST added to all listed menu prices during ordering implementation; no service fee is introduced | Confirmed tax direction; final launch review remains |
 | D-010 | Menu administration | SRS confirms out-of-stock/restore and pause/resume; add/edit product workflow needs definition | Before admin UI approval |
 | D-011 | Addition ready-time adjustment | Customer addition must update ready-time display; exact calculation rule is open | Before additions implementation |
 | D-012 | Customer data retention/deletion | Open | Before launch |

@@ -1,6 +1,10 @@
+import { quoteCart } from './cartQuote.ts'
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url)
+
+    if (url.pathname === '/api/cart/quote') return quoteCart(request, env.DB)
 
     if (url.pathname === '/api/health' && request.method === 'GET') {
       try {

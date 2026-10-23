@@ -1,0 +1,24 @@
+.checkout-review { padding-top: 18px; }
+.checkout-back { padding: 4px 0; border: 0; background: transparent; color: #a51a21; font-size: 12px; font-weight: 600; }
+.checkout-review > h3 { font-size: 24px; margin-top: 18px; }
+.checkout-preview-note, .checkout-email-note { font-size: 11px; line-height: 1.7; color: var(--muted); }
+.checkout-pickup { display: grid; gap: 6px; padding: 14px; margin-block: 18px; border-radius: 9px; background: white; border: 1px solid var(--line); }
+.checkout-pickup strong { font-family: var(--heading); font-size: 17px; }
+.checkout-pickup span, .checkout-pickup small { font-size: 11px; line-height: 1.6; }
+.checkout-pickup small { color: var(--muted); }
+.checkout-review fieldset { padding: 0; margin: 0; border: 0; }
+.checkout-field { display: grid; gap: 7px; margin-block: 15px; font-size: 12px; font-weight: 600; }
+.checkout-field input { width: 100%; min-height: 44px; padding: 10px 12px; background: white; border: 1px solid var(--line); border-radius: 7px; font-size: 14px; color: var(--ink); }
+.checkout-field input:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+.checkout-field input[aria-invalid="true"] { border-color: var(--tomato); }
+.field-error, .quote-error { font-size: 11px; line-height: 1.6; color: #ac1921; }
+.quote-error { padding: 12px; border: 1px solid #ee323955; border-radius: 7px; background: #ee323908; }
+.review-total-button, .checkout-review > .checkout-disabled { width: 100%; }
+.review-total-button:disabled { opacity: .6; cursor: wait; }
+.verified-quote { margin-block: 20px; padding: 16px; border: 1px solid var(--leaf); border-radius: 9px; background: #afc07815; }
+.verified-quote > strong { font-size: 13px; }
+.verified-quote dl { margin: 16px 0 0; }
+.verified-quote dl > div { display: flex; justify-content: space-between; gap: 16px; margin-block: 12px; font-size: 13px; }
+.verified-quote dd { margin: 0; font-variant-numeric: tabular-nums; }
+.verified-quote .quote-total { border-top: 1px solid var(--line); padding-top: 12px; font-weight: 700; font-size: 16px; }
+.verified-quote p { color: var(--muted); font-size: 10px; line-height: 1.6; margin-bottom: 0; }
