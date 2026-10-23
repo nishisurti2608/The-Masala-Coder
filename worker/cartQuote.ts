@@ -1,14 +1,14 @@
 // FR-010/012/013, NFR-007: price only from D1. This endpoint never creates an order.
 // Owner decision: 13% HST added to every menu item, rounded once on the subtotal.
 type Selection = { id: string; quantity: number }
-type MenuRow = { id: string; name: string; base_price_cents: number; is_out_of_stock: number }
+export type MenuRow = { id: string; name: string; base_price_cents: number; is_out_of_stock: number }
 const MAX_BODY_BYTES = 8192
 
 function json(body: unknown, status = 200): Response {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } })
 }
 
-export async function quoteCart(request: Request, db: D1Database): Promise<Response> {
+export async function quoteCart(request: Request, db: D1Database | ((ids: string[]) => Promise<MenuRow[]>)): Promise<Response> {
   if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST', 'Cache-Control': 'no-store' } })
   if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
     return json({ error: 'Send cart items as JSON.' }, 415)
@@ -51,7 +51,9 @@ export async function quoteCart(request: Request, db: D1Database): Promise<Respo
   }
   try {
     const placeholders = selections.map(() => '?').join(',')
-    const result = await db.prepare(`
+    const result = typeof db === 'function'
+      ? { success: true, results: await db(selections.map(item => item.id)) }
+      : await db.prepare(`
       SELECT m.id, m.name, m.base_price_cents, m.is_out_of_stock
       FROM menu_items m JOIN menu_categories c ON c.id = m.category_id
       WHERE m.id IN (${placeholders}) AND m.is_active = 1 AND c.is_active = 1

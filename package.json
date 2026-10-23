@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host 127.0.0.1 --port 5174 --strictPort",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
@@ -12,11 +12,25 @@
     "deploy": "npm run build && wrangler deploy",
     "cf-typegen": "wrangler types",
     "db:migrate:local": "wrangler d1 migrations apply tmc-pickup-ordering --local",
-    "db:migrations": "wrangler d1 migrations list tmc-pickup-ordering --local"
+    "db:migrations": "wrangler d1 migrations list tmc-pickup-ordering --local",
+    "setup:test": "node scripts/setup-local-test.mjs",
+    "setup:stripe": "node scripts/setup-local-test.mjs --stripe",
+    "stripe:login": "npx --yes @stripe/cli login",
+    "stripe:listen": "node scripts/stripe-listen.mjs",
+    "setup:kitchen": "node --experimental-strip-types scripts/setup-kitchen.mjs",
+    "setup:mongodb": "node scripts/setup-mongodb.mjs",
+    "mongodb:check": "node scripts/setup-mongodb.mjs --check",
+    "test:mongodb": "node --experimental-strip-types --test tests/mongodb.integration.mjs",
+    "mongodb:migrate": "node --experimental-strip-types scripts/migrate-mongodb.mjs",
+    "mongodb:cutover": "node --experimental-strip-types scripts/cutover-mongodb.mjs",
+    "setup:email": "node scripts/setup-email.mjs",
+    "mongodb:prepare": "node --experimental-strip-types scripts/prepare-dashboard.mjs"
   },
   "dependencies": {
+    "mongodb": "^7.7.0",
     "react": "^19.2.8",
-    "react-dom": "^19.2.8"
+    "react-dom": "^19.2.8",
+    "stripe": "^23.0.1"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^1.64.0",

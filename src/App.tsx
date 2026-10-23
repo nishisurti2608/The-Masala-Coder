@@ -3,6 +3,10 @@ import { changePreviewQuantity, previewLineCents, previewSubtotalCents } from '.
 import { HomePage, PickupDetails } from './HomePage'
 import { AboutPage } from './AboutPage'
 import { CheckoutReview } from './CheckoutReview'
+import { KitchenDashboard } from './KitchenDashboard'
+import { TrackOrderLookup } from './TrackOrderLookup'
+import { PostPaymentPage } from './PostPaymentPage'
+import { TestPaymentStatus } from './TestPaymentStatus'
 import { Icon } from './Icon'
 import './App.css'
 
@@ -74,22 +78,25 @@ function App() {
   const [cart, setCart] = useState<Record<string, number>>({})
   const cartDialog = useRef<HTMLDialogElement>(null)
   const [reviewOpen, setReviewOpen] = useState(false)
-  const [view, setView] = useState(() => window.location.hash === '#about' ? 'about' : window.location.hash === '#menu' ? 'menu' : 'home')
+  const [view, setView] = useState(() => window.location.hash === '#track' ? 'track' : window.location.hash === '#kitchen' ? 'kitchen' : window.location.hash.startsWith('#payment/') ? 'payment' : window.location.hash === '#about' ? 'about' : window.location.hash === '#menu' ? 'menu' : 'home')
   useEffect(() => {
     const updateView = () => {
       const hash = window.location.hash
-      if (hash === '#about') setView('about')
+      if (hash === '#track') setView('track')
+      else if (hash === '#kitchen') setView('kitchen')
+      else if (hash.startsWith('#payment/')) setView('payment')
+      else if (hash === '#about') setView('about')
       else if (hash === '#menu') setView('menu')
-      else if (['', '#home', '#visit', '#categories'].includes(hash)) setView('home')
+      else if (['', '#home', '#visit', '#categories', '#kitchen'].includes(hash)) setView('home')
     }
     window.addEventListener('hashchange', updateView)
     return () => window.removeEventListener('hashchange', updateView)
   }, [])
   useEffect(() => {
-    document.title = view === 'about' ? 'TMC | About Us' : view === 'menu' ? 'TMC | Pickup Menu' : 'TMC | Fresh for Pickup'
+    document.title = view === 'kitchen' ? 'TMC | Test Kitchen' : view === 'track' ? 'TMC | Track Your Order' : view === 'payment' ? 'TMC | Track Your Pickup' : view === 'about' ? 'TMC | About Us' : view === 'menu' ? 'TMC | Pickup Menu' : 'TMC | Fresh for Pickup'
     // Wait until the destination view exists before scrolling to its section.
     const hash = window.location.hash
-    if (!['#about', '#menu', '#visit', '#home', '#categories'].includes(hash)) return
+    if (!['#about', '#menu', '#visit', '#home', '#categories', '#kitchen'].includes(hash)) return
     const frame = requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView({ block: 'start' }))
     return () => cancelAnimationFrame(frame)
   }, [view])
@@ -115,6 +122,9 @@ function App() {
     setReviewOpen(false)
   }
 
+  if (view === 'kitchen') return <KitchenDashboard />
+  if (view === 'payment') return <PostPaymentPage><TestPaymentStatus /></PostPaymentPage>
+
   return (
     <div className="site-shell" id="home">
       <a className="skip-link" href="#main-content">Skip to content</a>
@@ -125,7 +135,7 @@ function App() {
           <nav className="main-nav" aria-label="Main navigation">
             <a href="#home" aria-current={view === 'home' ? 'page' : undefined} onClick={() => setView('home')}>Home</a>
             <a href="#menu" aria-current={view === 'menu' ? 'page' : undefined} onClick={() => browseMenu()}>Pickup Menu</a>
-            <a href="#about" aria-current={view === 'about' ? 'page' : undefined} onClick={() => setView('about')}>About Us</a>
+            <a href="#about" aria-current={view === 'about' ? 'page' : undefined} onClick={() => setView('about')}>About Us</a><a href="#track" aria-current={view === 'track' ? 'page' : undefined}>Track order</a>
             <a href="#visit" onClick={() => setView('home')}>Visit Us</a>
           </nav>
           <button className="cart-button" type="button" onClick={() => cartDialog.current?.showModal()} aria-label={`Open preview cart, ${cartCount} items`}><Icon name="bag" /><span>${(cartTotalCents / 100).toFixed(2)}</span><b>{cartCount}</b></button>
@@ -133,9 +143,9 @@ function App() {
         </div>
       </header>
       <div className="pickup-strip"><div className="content-width"><span><Icon name="pin" /><b>Pickup Only</b><span className="strip-location"> · Mississauga (1725 Matheson Blvd #3)</span><strong>No Delivery Available</strong></span><span className="pickup-estimate"><span />ASAP · about 30 mins*</span></div></div>
-      <div className="preview-banner content-width" role="status"><strong>MENU PREVIEW</strong><span>Explore your favourites. Online checkout is not enabled; no orders or payments are taken.</span></div>
+      <div className="preview-banner content-width" role="status"><strong>MENU PREVIEW</strong><span>Local testing only. Sandbox checkout uses test cards; no real orders or payments are taken.</span></div>
       <main id="main-content">
-      {view === 'about' ? <AboutPage onBrowse={() => browseMenu()} /> : view === 'home' ? <HomePage items={menuItems} categories={categories} onBrowse={browseMenu} onAdd={addItem} /> : <>
+      {view === 'track' ? <TrackOrderLookup /> : view === 'about' ? <AboutPage onBrowse={() => browseMenu()} /> : view === 'home' ? <HomePage items={menuItems} categories={categories} onBrowse={browseMenu} onAdd={addItem} /> : <>
       <section className="menu-section content-width" id="menu">
         <div className="section-heading">
           <div><p className="eyebrow">FROM OUR KITCHEN</p><h1>Pickup menu</h1></div>
@@ -173,9 +183,9 @@ function App() {
           <div><a className="footer-brand" href="#home" onClick={() => setView('home')}>TMC <span>PICKUP ONLY</span></a><p>Indian street food favourites.<br />Your next pickup starts here.</p></div>
           <div><h3>Location &amp; Contact</h3><p>1725 Matheson Blvd Unit #3<br />Mississauga, ON L4W 1Z1</p><p>Phone: <a href="tel:+16478768813">(647) 876-8813</a></p></div>
           <div><h3>Kitchen Hours</h3><p>Mon–Sat: 10:00 a.m.–1:00 a.m.<br />Sun: 11:00 a.m.–1:00 a.m.</p><span className="footer-timezone">America/Toronto</span></div>
-          <div className="footer-nav"><h3>Quick Navigation</h3><a href="#home" aria-current={view === 'home' ? 'page' : undefined} onClick={() => setView('home')}>Home</a><a href="#menu" aria-current={view === 'menu' ? 'page' : undefined} onClick={() => browseMenu()}>Pickup Menu</a><a href="#about" aria-current={view === 'about' ? 'page' : undefined} onClick={() => setView('about')}>About Us</a><a href="#visit" onClick={() => setView('home')}>Visit Us</a></div>
+          <div className="footer-nav"><h3>Quick Navigation</h3><a href="#home" aria-current={view === 'home' ? 'page' : undefined} onClick={() => setView('home')}>Home</a><a href="#menu" aria-current={view === 'menu' ? 'page' : undefined} onClick={() => browseMenu()}>Pickup Menu</a><a href="#about" aria-current={view === 'about' ? 'page' : undefined} onClick={() => setView('about')}>About Us</a><a href="#track" aria-current={view === 'track' ? 'page' : undefined}>Track order</a><a href="#visit" onClick={() => setView('home')}>Visit Us</a><a href="#kitchen" onClick={() => setView('kitchen')}>Kitchen (test)</a></div>
         </div>
-        <div className="footer-bottom"><span>© {new Date().getFullYear()} TMC. Pickup orders only at our Mississauga kitchen.</span><span>Menu preview · Checkout not enabled</span></div>
+        <div className="footer-bottom"><span>© {new Date().getFullYear()} TMC. Pickup orders only at our Mississauga kitchen.</span><span>Sandbox testing · Live payments disabled</span></div>
       </footer>
 
       <dialog ref={cartDialog} className="drawer-backdrop" aria-labelledby="cart-heading" onClose={() => setReviewOpen(false)} onClick={(event) => {
@@ -198,9 +208,9 @@ function App() {
               </div>
             ))}</div>
             <div className="cart-total" aria-live="polite" aria-atomic="true"><span>Subtotal (CAD, before tax)</span><strong>${(cartTotalCents / 100).toFixed(2)}</strong></div>
-            <div className="checkout-block"><strong>Online checkout is not connected yet</strong><span>This is a menu preview only. No payment will be taken and no order will be sent to the kitchen.</span></div>
+            <div className="checkout-block"><strong>Local test checkout</strong><span>Review your details and total before starting a sandbox payment. Only a verified test payment creates a test kitchen ticket.</span></div>
             <button className="button-primary" style={{ marginTop: 12 }} type="button" onClick={() => setReviewOpen(true)}>Review pickup details</button>
-            <button className="checkout-disabled" type="button" disabled>Checkout not enabled</button>
+            <button className="checkout-disabled" type="button" disabled>Live payments disabled</button>
           </>}
         </div>
       </dialog>

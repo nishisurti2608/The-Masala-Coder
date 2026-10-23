@@ -1,0 +1,18 @@
+# Run npm run setup:test for local settings; npm run setup:kitchen creates or resets the shared account in Atlas.
+# Run npm run setup:stripe in your own terminal to save a SANDBOX key without echoing it.
+# Never put real customer data or live keys here. Copying this example alone does not enable checkout.
+LOCAL_TEST_ENABLED="true"
+STRIPE_TEST_SECRET_KEY=""
+STRIPE_TEST_WEBHOOK_SECRET=""
+
+# Current shared sandbox database. Run npm run setup:mongodb privately.
+MONGODB_URI=""
+MONGODB_DATABASE="tmc_sandbox"
+STORAGE_PROVIDER="mongodb"
+STORAGE_MIGRATION="none"
+
+# npm run setup:email verifies one test message before saving a key privately.
+# Preview mode queues messages without sending. Test mode routes all to your own Resend email.
+EMAIL_MODE="preview"
+RESEND_API_KEY=""
+EMAIL_TEST_RECIPIENT=""

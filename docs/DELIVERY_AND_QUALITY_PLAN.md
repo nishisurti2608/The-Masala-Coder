@@ -1,4 +1,6 @@
 # TMC Pickup Ordering Website
+
+> Storage decision update: the owner selected MongoDB Atlas Free on October 22, 2026. The app has since completed a verified Atlas sandbox cutover. D1-specific material below describes the earlier design/source. See [current migration decision and evidence](MONGODB_MIGRATION.md); this note does not approve other draft decisions or a public release.
 ## Delivery and Quality Plan
 
 **SDLC phase:** Delivery and quality planning  

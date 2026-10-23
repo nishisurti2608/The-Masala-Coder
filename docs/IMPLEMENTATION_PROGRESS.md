@@ -61,10 +61,118 @@ Validation: 15 automated tests pass. These include actual SQLite execution of bo
 
 Platform verification: [D1 prepared statements](https://developers.cloudflare.com/d1/worker-api/prepared-statements/), [migrations](https://developers.cloudflare.com/d1/reference/migrations/), and [local development](https://developers.cloudflare.com/d1/best-practices/local-development/). Stripe setup should follow [Stripe testing guidance](https://docs.stripe.com/testing); no credentials are required or stored by this step.
 
+## Step 5: local Stripe sandbox and kitchen dashboard
+
+Owner confirmed Stripe account setup and authorized proceeding with a test environment and kitchen dashboard. The sandbox secret was entered through the hidden setup prompt; the CLI signing secret is saved locally with redaction. No secrets or access codes are in source control or the client bundle.
+
+Implemented local-only sandbox Checkout, durable pending storage, request idempotency, raw-body Stripe SDK signature checks, independent session verification, atomic paid-ticket creation, minimal token-protected customer status, and an authenticated kitchen queue with audited statuses, sound/visual alerts, and test checkout pause/heartbeat controls. Live keys/events and non-loopback access are rejected. The public production checkout route remains unavailable. The exact menu and 13% HST rule are retained.
+
+Requirement links and detailed evidence are in [Local Stripe test environment](STRIPE_TEST_ENVIRONMENT.md). All 24 tests, lint and build pass. An actual $10.16 sandbox card simulation created one verified test ticket; it reached Picked up and remains retained. No real funds or public deployment. Scheduling, email, paid additions, stock UI and full operational recovery are not implemented by this step.
+
+## Step 6: shared kitchen username/password login
+
+Owner explicitly requested kitchen login authentication. Implements the account controls for **FR-040/043, NFR-003, AC-005/007**; it does not complete the remaining dashboard/recovery acceptance criteria.
+
+- Owner requested a five-character minimum for local testing. Setup, login validation and the browser form accept 5–128 characters; hashing, throttling and session controls are retained. Public-release password policy still requires review. Boundary tests reject four characters and exercise five-character authenticated kitchen sessions.
+- Replace temporary access-code login with one shared username/password account in the existing D1 credentials table. Passwords are salted PBKDF2-SHA-256 hashes; no plaintext password is saved. Use `npm run setup:kitchen` locally to choose or reset credentials with hidden password/confirmation prompts, without changing Stripe settings.
+- Add migration 0004 for credential versions. Expired sessions, old access-code sessions and sessions issued before a password reset cannot access the dashboard or renew kitchen presence. Setup clears kitchen presence; a fresh authenticated connection is required.
+- Preserve HTTP-only, SameSite Strict, eight-hour sessions, same-origin write checks and loopback-only testing. Rate-limit admission is an atomic database statement. No browser-side secrets or public registration/reset endpoint. No dependencies or menu/payment behavior changes in this step.
+- Verification: all 26 automated tests, lint and build pass. Tests include salted hashes, malformed work factors, wrong username/password, throttling, session expiry/revocation, logout, CSRF and failed session storage. Migration applied only to local D1. Owner chooses the actual password privately; no default login is invented.
+
+Production HTTPS cookie settings, password work-factor/Cloudflare CPU-budget review, credential recovery and operational security review remain release work. The local setup command is not a public password-reset mechanism.
+
 ## Remaining ordering work
 
-Next: owner creates a Stripe account, then configure secret test credentials outside browser code and Git. Build pending checkout persistence, signature-verified/idempotent payment processing, kitchen/admin authentication and order queue, pause/stock controls, laptop connectivity checks, email, and recovery before enabling real ordering.
+The local sandbox and initial kitchen flow now work. Before real ordering: complete scheduled pickup, paid additions, stock administration/public availability, email and backup alerts, production authentication, reconciliation and restore drills. The test-only local credentials and connectivity interval do not approve production settings. Keep all real payments and public deployment disabled until explicit release approval.
 
 Implement and test pickup-time rules against FR-030–037, with Toronto timezone, Sunday hours, cutoff, midnight, and daylight-saving cases. Resolve the precise last scheduled window and after-midnight interpretation before enabling scheduling at checkout; do not infer these from draft design examples.
 
 Tax direction is now confirmed as 13% added to all listed menu prices; do not infer additional fees. Before email integration, select the sender/provider and restaurant backup inbox. Addition ready-time rules, data retention, cancellation wording, final menu acceptance, and full-brand-name confirmation remain open for their applicable stages.
+
+## Step 7: kitchen alarm until order acceptance
+
+Owner requested a more urgent, persistent restaurant-style alarm and clarified that it must continue until the order is accepted. Requirement **FR-043/044/045 / AC-005**: a bright eight-note high/low pattern repeats every two seconds while any server-returned paid ticket has status New. **Accept order & start preparing** uses the existing authenticated, audited New → Preparing transition. Sound stops only after a refreshed server queue confirms no New tickets remain; failed acceptance or another waiting New ticket keeps it active. There is no separate dismiss/acknowledge control. Existing Preparing/Ready tickets do not trigger the new-order alarm, including after reload.
+
+Enable alarm once per page session to allow browser audio. Test alarm plays one burst when there are no waiting New tickets; it never interrupts an active order alarm. Empty queue, sign-out, expired sign-in and leaving the dashboard stop the alarm. Visual alerts remain when audio is disabled/blocked. No menu, pricing, or payment-verification changes. Paid additions are not implemented yet.
+
+Validation: all 29 tests, lint and build pass. Tests cover repeated audio, immediate stop, duplicate start, resource disposal, multiple New tickets, failed acceptance retaining the same queue, and new arrivals after acceptance. Browser confirmed a connected dashboard, one waiting New test ticket, its acceptance button, and no dismiss control; that ticket was left for the owner to accept. Browser throttling, muted audio, or a sleeping laptop can prevent sound; backup email remains separate release work.
+
+## Step 8: staff order history and investigation
+
+Owner explicitly requested past orders and customer/time details for troubleshooting. This read-only operational extension supports **FR-040/041/043, NFR-003/006, AC-005/007**; it does not claim full backup/recovery acceptance. Existing approved payment and order state boundaries are retained.
+
+- Add staff-session-protected local history list/detail APIs. Search order reference, name, phone or email; paginate 25 records at a time, newest first. Include all saved test checkouts and completed tickets, with incomplete/unpaid states clearly identified outside the active paid queue. Exclude non-test data. Bind all inputs and return only named fields; no credentials or checkout tokens. Responses are no-store.
+- Add an on-demand history section below the active kitchen queue. Details include customer name/mobile/email, item and price snapshots/options, subtotal/HST/total, checkout/payment/pickup/update times, saved kitchen status timeline and saved Stripe payment/Checkout references. Display Toronto dates consistently for ISO and SQLite UTC timestamps. Payment verification is labelled separately from staff acceptance. No invented missing historical events.
+- Preserve active queue polling and alarm behavior while history is open. History cannot accept orders, delete records, trigger payment, issue refunds or display aggregate revenue. No migrations, dependency changes, external services or release actions are needed. Local retention/backup/restore remain launch decisions/work; history is not a backup or live Stripe reconciliation.
+
+Validation: all 32 tests, lint and build pass. API tests verify session protection, contact/details, picked-up retention, pending snapshot separation, pagination, literal searches, excluded non-test data, logout and storage failure. Time tests cover SQLite/ISO equivalence and Toronto DST. Browser confirmed authenticated history, picked-up records, detail/timeline display, and exact order-number search. Existing owner test tickets were not modified.
+
+## Step 9: owner-selected MongoDB target and loyal customer label
+
+Owner selected MongoDB Atlas instead of D1 for shared application storage and created a free cluster. This explicitly updates the prior technology choice while preserving SRS payment/order safety requirements. [MongoDB transition](MONGODB_MIGRATION.md) records the decision, actual runtime status and required migration/rollback checks. No cluster password is accepted through chat.
+
+Add the official MongoDB driver and hidden `setup:mongodb` / `mongodb:check` commands: validate an encrypted Atlas URI, URL-encode a separately prompted database password, verify connectivity, then save credentials only in ignored restricted `.dev.vars` while preserving Stripe settings. No application records are migrated or storage switched by this command. Current app remains local D1 pending connection and complete repository migration; no MongoDB persistence is claimed yet.
+
+Add owner-requested loyalty metadata and badges to active tickets and history. Count six or more distinct paid orders by normalized checkout email; exclude pending/refunded and non-test records, never count payment retries/additions as extra orders. Staff-only informational label; no account or discount. Tests exercise the five/six boundary, case/whitespace, different names/emails, unpaid/refunded records, environment separation and duplicate events. Configuration tests reject non-Atlas endpoints, missing credentials and unsafe TLS options.
+
+## Step 10: verified MongoDB Atlas cutover
+
+Completes the storage transition described in Step 9. Implement native MongoDB handlers for menu quotes, kitchen login/sessions/throttling, heartbeat, guarded status transitions, pause, active queue, history, pending checkout, token-protected customer status and verified payment processing. Preserve existing validation, exact menu, 13% HST, loopback/sandbox gates and server-authoritative payment checks. MongoDB transactions and unique indexes protect pending storage, paid state/ticket/event persistence, sessions and audited status changes. Missing/unavailable MongoDB fails closed; the default provider is MongoDB and no automatic D1 fallback occurs. D1 is retained only for explicit historical tests and the untouched pre-cutover recovery source.
+
+The owner configured Atlas credentials through the hidden prompt. Real Atlas tests passed with synthetic data in temporary prefixed collections: login/CSRF/throttling, pending invisibility, SDK signature/live/mismatch rejection, transaction rollback after writes, duplicate concurrent webhooks, status/audit guards, history/privacy/search/pagination, credential rotation, logout and the six-order loyalty rule. Temporary test collections were removed. A Vite/Worker Punycode CommonJS compatibility issue was diagnosed and fixed in project bundling configuration without editing vendor files.
+
+The guarded migration froze API writes and verified each source/target collection plus an unchanged source fingerprint. It preserved 43 menu items, six categories, two test orders, four confirmed lines, two payment attempts, four attempt lines, two processed events, seven status events, settings/hours, access tokens and the shared kitchen password hash. Source sessions and heartbeat were intentionally omitted. A real Atlas transaction rollback probe passed. The actual Cloudflare Worker verified Atlas connectivity before switching `STORAGE_PROVIDER` to MongoDB, then verified health again. Original local files were preserved and are no longer updated.
+
+Validation: 36 automated tests, the comprehensive actual-Atlas integration test, lint and build pass. Runtime health reports MongoDB; browser/owner confirmed fresh sign-in, Connected status and both retained picked-up orders in history. The loyalty badge is tested at the five/six boundary without manufacturing paid orders in the owner's queue. No public deployment, paid plan, live Stripe mode, domain purchase or real payment was enabled. See [MongoDB transition](MONGODB_MIGRATION.md) for backup, security, operational and remaining release gates.
+
+## Step 11: kitchen workspace, customer tracker and queued email tests
+
+Owner requested a sidebar dashboard, customer status tracker and email notifications, then created a free Resend account. This slice supports **FR-003/004, FR-040–045, NFR-002/003/007, AC-001/002/005/007**. Preparing/Ready customer emails and visual tracking are explicit owner-requested extensions. The SRS baseline is unchanged. Visible brand remains TMC and all menu items/prices are preserved.
+
+The authenticated workspace now has Overview, Live orders, Order history, Customer emails and Kitchen settings. Workload counters and filters cover New/Preparing/Ready; history links open the complete saved order details. Existing session protection, presence polling, pause/resume and repeating alarms remain mounted across views. No aggregate revenue analytics were added.
+
+The customer tracker polls saved server state every five seconds. Payment verification maps to Order accepted, staff Preparing/Ready transitions advance it, and Picked up completes it. Pending/unverified payments cannot show accepted progress. Network failures retain the last confirmed state with a stale warning. Changing a tracking token clears displayed data from the previous order and aborts obsolete requests. Public lookup requires both order reference and normalized checkout email; tokens are random, hashed at rest and expire in eight hours. The sandbox uses a shared ten-lookups/15-minute throttle and does not return contact information. Production rate limiting and access controls need further review before release.
+
+Accepted/Preparing/Ready email jobs are stored atomically with the corresponding verified payment/status writes. Stable event IDs prevent duplicates and a transaction failure rolls back the email job too. The dispatcher leases one job, freezes its provider payload, uses Resend idempotency keys, retries uncertain outcomes within a conservative 23-hour window and flags older uncertain submissions for review. Permanent provider rejection remains visible. Provider acceptance is labelled Submitted, never Delivered. Resend setup uses a hidden key prompt and submits one connection test to the owner's Resend account email; all sandbox jobs are routed exclusively to that configured address. Until setup completes the dashboard remains preview-only. No automatic historical backfill, real customer sending, paid plan, domain purchase or public release.
+
+Validation: lint, 38 unit/behavior tests and the real Atlas integration check pass. Atlas check covers atomic email rollback, duplicate verified payments, exactly three status email events, authenticated email listing, wrong-email tracking rejection, expiry, throttling, private-data minimization, uncertain provider retry with identical payload/key, concurrent claims and expired retry review. Provider calls are simulated in this integration test; actual inbox delivery awaits owner setup confirmation. Runtime collections/indexes were prepared without changing existing orders. Browser confirmed sidebar workspace, live workload and preview-only email panel. Original orders were left unchanged.
+
+Remaining: actual free sender setup/inbox check, verified business sender for customer email, delivery/bounce webhooks, unattended queue draining and disconnected-kitchen backup alert (FR-046), plus all previously recorded ordering/production release gates. Customer tracker is polling, not push messaging. Email queue/history are not database backups.
+
+References checked: [Cloudflare waitUntil](https://developers.cloudflare.com/workers/runtime-apis/context/#waituntil), [Resend send API](https://resend.com/docs/api-reference/emails/send-email), [Resend 24-hour idempotency](https://resend.com/docs/dashboard/emails/idempotency-keys). Background email work uses the request context and closes its request-scoped MongoDB client after completion.
+
+### Email setup diagnosis follow-up
+
+Owner reported the generic setup failure. No Resend key, recipient or enabled email mode had been saved. Credential-free Node HTTPS and curl checks from this computer both timed out reaching api.resend.com; this indicates a connectivity problem during verification, without proving the original setup failure had the same cause. No setup email was sent by these checks.
+
+For FR-003/NFR-003, replace the catch-all failure with safe diagnoses for DNS, timeout, TLS verification, rejected credentials/permissions, rate limiting, unverified provider replies and failure to save after acceptance. Never print raw provider bodies or arbitrary exception messages. Keep certificate validation enabled and save credentials only after a valid provider acceptance. Add injected-provider tests for each failure and success path, fixed setup idempotency key and no settings write on unverified responses. Lint and all 40 tests pass; email remains unconfigured pending the owner's successful local setup and inbox check.
+
+### Resend-specific connectivity follow-up
+
+Owner confirmed general internet connectivity. Credential-free comparisons show Stripe API returning HTTP 404 while Resend API/site requests time out. DNS results were inconsistent: the OS cache eventually returned public addresses, but direct DNS queries timed out; HTTPS probes using observed addresses also timed out. Chrome reported ERR_BLOCKED_BY_CLIENT for the API page. These observations establish a Resend-specific access failure without identifying the responsible network/browser component. Automatic proxy discovery is enabled, but its configured WPAD hostname could not be resolved; this alone does not establish proxy causation. No system/proxy/DNS/security settings were changed, and no email or key was sent by these probes. Asked owner to compare a direct API-page visit.
+
+Official Resend API documentation additionally requires a User-Agent header. Add TMC-Sandbox/0.0.0 explicitly to setup and Worker email requests, with an assertion in setup request tests (FR-003/NFR-003). This avoids a potential HTTP 403 after connectivity is restored; it is not asserted to resolve the observed timeout. Reference: https://resend.com/docs/api-reference/introduction#user-agent.
+
+### Local setup transport deadline correction
+
+Owner continued receiving timeouts despite a successful browser check and one successful terminal GET. For FR-003/NFR-003, replace local setup's native fetch transport with Node HTTPS and a single 45-second overall deadline. This removes fetch's separate connection timeout from the setup path and accommodates the observed slow connection; it does not prove the underlying intermittent connectivity problem is resolved. No dependency, system DNS/proxy, public deployment or Worker payment behavior changes. Keep certificate verification enabled, restrict requests to the fixed Resend HTTPS endpoint, cap the response at 64 KiB, and neither follow redirects nor automatically resend. Setup displays its longer deadline before submitting.
+
+Validation: the new credential-free transport returned the expected HTTP 401 from Resend in about 11 seconds. Lint, build and all 41 tests pass, including TLS/deadline propagation and rejecting insecure/unexpected destinations without transmitting. Successful keyed submission and inbox delivery remain unverified until the owner reruns the private prompt. Reference: Node HTTPS request documentation, https://nodejs.org/api/https.html.
+
+### Resend setup accepted and app restarted
+
+Owner completed the private setup successfully: Resend accepted the connection-test email and settings were saved in ignored .dev.vars. Presence checks confirmed test mode/key/recipient without printing their values. Restarted the confirmed local Vite process to load the settings. Browser now shows kitchen sign-in; owner must sign in again to inspect Customer emails and test saved status notifications. Inbox arrival and actual end-to-end order-status email submission/delivery remain unconfirmed. Test routing is still restricted to the configured Resend account recipient; no business-domain sending or public release was enabled.
+
+Owner confirmed receipt of the Resend connection-test email after the local app restart. The provider setup and inbox check are now verified. This confirms delivery of the setup message only; accepted/preparing/ready order-notification delivery remains a separate end-to-end check. Sandbox recipient restriction and all production release gates remain in place.
+
+Browser verification after owner sign-in: Customer emails shows “Test email sending configured”; an owner-triggered Ready notification is recorded as Submitted to provider. Its inbox delivery has not been separately confirmed. No order status was changed by the agent during this check.
+
+## Step 12: dedicated tracking immediately after payment
+
+Owner clarified that customers should land directly on tracking after payment, without using the reference/email lookup form. Existing Stripe success URLs already return to the checkout's private #payment/<token> page. Preserve that URL and its parameters, so pending Stripe sessions and idempotent checkout retries remain compatible. Requirements: FR-021/022/043/044, NFR-003/007 and AC-002/005/007, plus the owner's explicit post-payment tracking request.
+
+Render the payment return as a dedicated TMC pickup-tracking page with help phone, progress, ETA and sandbox notice. Remove storefront menu-preview navigation/cart/banner from this page. Clarify the automatic return in checkout wording, replacing the stale statement that email is disconnected. No order-number/email re-entry is needed after payment; reference/email lookup remains a separate return-visit option. Server verification still controls acceptance; redirect alone never confirms an order. The existing five-second poll and stale-connection warning remain intact. Exact menu/prices and payment/storage behavior were not changed.
+
+Add rendering checks for a dedicated tracker without lookup fields/menu-preview distractions, pending payment, Preparing/Ready/Picked-up and stale state. Assert that both legacy and Atlas checkout session success URLs point directly to the checkout token's tracker. Browser confirmed the dedicated layout on an existing paid synthetic order without altering any saved orders.
+
+Validation for Step 12: lint, build, all 43 unit/behavior tests and the actual Atlas integration check passed. Browser full reload confirmed the title “TMC | Track Your Pickup” and the focused tracking layout; initial loading correctly waits for the server before displaying an accepted stage.

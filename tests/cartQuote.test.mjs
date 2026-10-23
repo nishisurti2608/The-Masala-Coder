@@ -87,9 +87,9 @@ test('NFR-007: unavailable or corrupt storage fails closed without returning a t
 
 test('FR-021/022: checkout and kitchen routes remain unavailable and quote route performs no payment', async t => {
   const { db } = database(t)
-  const response = await worker.fetch(request(selection), { DB: db })
+  const response = await worker.fetch(request(selection), { DB: db, STORAGE_PROVIDER: 'd1' })
   assert.equal(response.status, 200)
   for (const path of ['/api/checkout', '/api/kitchen/orders', '/api/stripe/webhook']) {
-    assert.equal((await worker.fetch(new Request(`https://tmc.test${path}`, { method: 'POST' }), { DB: db })).status, 404)
+    assert.equal((await worker.fetch(new Request(`https://tmc.test${path}`, { method: 'POST' }), { DB: db, STORAGE_PROVIDER: 'd1' })).status, path === '/api/checkout' ? 404 : 503)
   }
 })
