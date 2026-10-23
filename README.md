@@ -2,7 +2,7 @@
 
 Pickup-only ordering website for TMC, Mississauga. The Stitch-inspired homepage includes a food hero, featured menu items, quick-add side, category browsing, and pickup/location details. The full storefront preserves the supplied 43-item menu and prices in `src/App.tsx`, food photos, category filters, search, and a preview cart with quantity controls and a subtotal in Canadian dollars before tax. Visible branding remains **TMC** until the owner confirms the full name.
 
-Checkout is disabled. Stripe, customer details, email, admin controls, kitchen orders, and actual pickup scheduling are **not implemented yet**. The homepage's 30-minute pickup text describes the planned estimate; it does not reserve a pickup time. Home and Pickup Menu use hash navigation (`#home` and `#menu`) and share the same preview cart.
+Checkout is disabled. Stripe, customer details, email, admin controls, kitchen orders, and actual pickup scheduling are **not implemented yet**. The homepage's 30-minute pickup text describes the planned estimate; it does not reserve a pickup time. Home, Pickup Menu, and About Us use hash navigation (`#home`, `#menu`, and `#about`) and share the same preview cart.
 
 ## Approved starting architecture
 

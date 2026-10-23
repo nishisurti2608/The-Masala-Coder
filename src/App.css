@@ -139,7 +139,7 @@ button { cursor: pointer; }
 .footer-timezone { color: #62752e; font-size: 10px; }
 .footer-nav { display: grid; align-content: start; gap: 9px; }
 .footer-nav a { font-size: 12px; color: var(--muted); text-decoration: none; }
-.footer-nav a:first-of-type { color: #c82028; }
+.footer-nav a[aria-current] { color: #c82028; }
 .footer-bottom { display: flex; justify-content: space-between; gap: 18px; padding-top: 40px; color: var(--muted); font-size: 10px; line-height: 1.6; }
 /* Existing complete menu and preview cart share the homepage palette. */
 .menu-section { padding-block: 36px 48px; }

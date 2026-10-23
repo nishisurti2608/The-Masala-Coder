@@ -33,6 +33,18 @@ Requirement links: **FR-005** pickup-only presentation; **FR-010 / AC-003** menu
 
 Validation: all five automated tests pass, including rendering real homepage components against the actual menu data; lint and production build pass. Byte-for-byte menu comparison passes. Local Chrome checks pass for category navigation (Chinese shows five items), category/search combination (Paneer Chilly), restoring the 43-item menu, and featured/quick-add cart subtotal ($8.99 + $6.49 = $15.48). Checkout stays disabled. Desktop and phone-width visual review completed; phone page has no horizontal overflow, images load, and Visit Us scrolls below the sticky header. Screen-reader acceptance remains pending. No public deployment or payments enabled.
 
+## Step 3: About Us
+
+Owner request: build the About Us page from `stitch_tmc_pickup_ordering_website (3).zip` and push to the existing repository. This is owner-requested informational content supporting pickup-only presentation (**FR-005**) and menu discovery (**FR-010**); it adds no ordering or payment capability. **FR-021–023 / NFR-007** boundaries remain in place.
+
+- Reproduce the reference's introductory heading, story/photo split, three highlights, kitchen panel with three value cards, and dark menu/location call-to-action banner.
+- Use existing TMC branding, approved colours, typography, and an existing food photo. The export's kitchen image was a placeholder; do not portray it or an invented restaurant photo as the actual kitchen.
+- Use menu-based factual copy; omit unconfirmed Jain, generational heritage, chef experience, curbside, email, and conflicting sample-hours claims.
+- Add About Us to header/footer navigation, direct `#about` loading, active link indicators, and page title. Scroll after switching views so links reach their actual target sections. Keep the shared cart and disabled checkout.
+- Preserve menu names, prices, and image paths. A separate local change to one menu ID was observed during implementation and is excluded from this page commit without altering the local edit.
+
+Validation: six automated tests pass, including an About component rendering check for preview notices, menu/location/phone links, and removal of sample placeholder/unsupported claims. Lint and production build pass. Chrome desktop and phone-width checks pass: About direct reload, active navigation, CTA menu navigation (43 items), location scroll below the sticky header, shared $8.99 cart across views, disabled checkout, image loading, and no horizontal overflow. No dependency, account, payment, or public deployment changes.
+
 ## Next steps and decisions
 
 Next small feature: implement and test pickup-time preview against FR-030–037, with Toronto timezone, Sunday hours, cutoff, midnight, and daylight-saving cases. Resolve the precise last scheduled window and after-midnight interpretation before enabling scheduling at checkout; do not infer these from draft design examples.

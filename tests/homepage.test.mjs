@@ -12,13 +12,14 @@ const parent = resolve('node_modules/.tmp')
 await mkdir(parent, { recursive: true })
 const directory = await mkdtemp(join(parent, 'tmc-home-test-'))
 after(() => rm(directory, { recursive: true, force: true }))
-for (const name of ['Icon', 'HomePage']) {
+for (const name of ['Icon', 'HomePage', 'AboutPage']) {
   const source = await readFile(resolve(`src/${name}.tsx`), 'utf8')
   const result = ts.transpileModule(source, {
     compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2023 },
-  }).outputText.replace("'./Icon'", "'./Icon.mjs'").replace('"./Icon"', '"./Icon.mjs"')
+  }).outputText.replace("'./Icon'", "'./Icon.mjs'").replace('"./Icon"', '"./Icon.mjs"').replace(/import ['"]\.\/[^'"]+\.css['"];?\n/g, '')
   await writeFile(join(directory, `${name}.mjs`), result)
 }
+const { AboutPage } = await import(pathToFileURL(join(directory, 'AboutPage.mjs')))
 const { HomePage, PickupDetails } = await import(pathToFileURL(join(directory, 'HomePage.mjs')))
 
 // Read the actual menu literals without importing App or requiring browser globals.
@@ -50,5 +51,15 @@ test('FR-010: homepage uses the existing menu prices, including the supplied sam
 test('FR-005, FR-021, NFR-007: pickup details disclose preview status and retain correct contact and hours', () => {
   const html = renderToStaticMarkup(createElement(PickupDetails, { onBrowse() {} }))
   for (const text of ['No payment is taken', 'no order is sent to the kitchen', '1725 Matheson Blvd Unit #3', '(647) 876-8813', 'America/Toronto', '12:30 a.m.']) assert.ok(html.includes(text))
+  assert.ok(!html.includes('curbside'))
+})
+
+
+test('About Us: menu and location links retain pickup-only preview boundaries', () => {
+  const html = renderToStaticMarkup(createElement(AboutPage, { onBrowse() {} }))
+  for (const text of ['About TMC', 'href="#menu"', 'href="#visit"', 'href="tel:+16478768813"', '1725 Matheson Blvd Unit #3', 'Online checkout is not enabled', 'no orders or payments are taken']) assert.ok(html.includes(text))
+  assert.equal((html.match(/<h1/g) ?? []).length, 1)
+  assert.ok(!html.includes('stitch-placeholder'))
+  assert.ok(!html.includes('Jain'))
   assert.ok(!html.includes('curbside'))
 })
