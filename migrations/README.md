@@ -4,6 +4,7 @@
 - `0002_menu_snapshot.sql` seeds the six supplied categories and 43 current storefront items with exact names, IDs, prices in cents, and existing image paths. It contains no invented modifiers or combo components. Reconcile later menu/ID changes with a new migration before using them for checkout.
 - `0003_local_payment_test.sql` adds explicit test-order tagging, hashed checkout access/idempotency tokens, and local kitchen sign-in attempt tracking. Existing orders default to non-test and are excluded from the test kitchen queue.
 - `0004_kitchen_credentials.sql` adds credential versions to the existing shared account and sessions, invalidates legacy access-code sessions, and clears kitchen presence until a fresh login. No default password is seeded; use `npm run setup:kitchen`.
+- `0005_aloo_puff_name.sql` applies the owner's FR-012 correction from Aloo Fat to Aloo Puff. Keeps the existing ID, $2.99 price and historical order lines. Existing Atlas data requires the equivalent menu-document name correction; D1 migrations do not update Atlas.
 - All money fields are integer cents. UTC timestamps are ISO-8601 text. Local opening-hour rules are stored separately with the America/Toronto timezone setting.
 - Local development database name: `tmc-pickup-ordering`.
 - Apply locally with `npm run db:migrate:local`; list local migration state with `npm run db:migrations`.

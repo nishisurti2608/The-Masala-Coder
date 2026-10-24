@@ -19,7 +19,7 @@ const categories = ['All items', 'Snacks', 'Burgers & fries', 'Chinese', 'Combos
 
 // Prices and item names below are transcribed from the restaurant's supplied menu.
 const menuItems: MenuItem[] = [
-  { id: 'aloo-puff', name: 'Aloo Fat', category: 'Snacks', price: 2.99 },
+  { id: 'aloo-puff', name: 'Aloo Puff', category: 'Snacks', price: 2.99 },
   { id: 'amul-cheese-puff', name: 'Amul Cheese Puff', category: 'Snacks', price: 4.99 },
   { id: 'amul-cheese-dabeli', name: 'Amul Cheese Dabeli', category: 'Snacks', price: 4.99 },
   { id: 'dabeli-one', name: 'Dabeli', category: 'Snacks', price: 3.99 },
