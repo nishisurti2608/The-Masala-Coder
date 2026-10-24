@@ -1,3 +1,4 @@
+import { prepMinutes, validPrepMinutes, pickupReadyAt } from './pickupTiming.ts'
 import { emailConfigured, presentEmail, queueCustomerEmail } from './emailOutbox.ts'
 import type { TestEnv } from './testEnvironment.ts'
 import type { MongoStore } from './mongoStore.ts'
@@ -66,7 +67,55 @@ export async function mongoKitchen(request: Request, store: MongoStore, env: Tes
     if (!settings) throw new Error('Settings missing')
     const presented = []
     for (const order of orders) presented.push({ ...fields(order, ['id','order_number','customer_name','total_cents','kitchen_status','requested_ready_at','accepted_at','created_at']), ...await store.loyalty(order.customer_email) })
-    return json({ orders: presented, lines: lines.map(line => fields(line, ['order_id','item_name_snapshot','quantity','selected_options_json'])), orderingPaused: settings.ordering_paused === 1 })
+    return json({ orders: presented, lines: lines.map(line => fields(line, ['order_id','item_name_snapshot','quantity','selected_options_json'])), orderingPaused: settings.ordering_paused !== 0, prepMinutes: prepMinutes(settings) })
+  }
+  if (path === '/api/kitchen/order-pickup-time' && request.method === 'POST') {
+    const body=await boundedJson(request,2048)
+    if (typeof body.id !== 'string' || !body.id || body.id.length>128 || !validPrepMinutes(body.minutes) || typeof body.requestId !== 'string' || !/^[a-f0-9-]{36}$/.test(body.requestId) || typeof body.expectedReadyAt !== 'string' || body.expectedReadyAt.length>40 || !Number.isFinite(Date.parse(body.expectedReadyAt))) return json({error:'Choose a valid order and 15–120 minutes in 5-minute steps.'},400)
+    const {id,minutes,requestId,expectedReadyAt}=body
+    const result=await store.transaction(async session=>{
+      const eventId=`pickup-order:${requestId}`
+      const prior=await store.collection('order_status_events').findOne({_id:eventId},{session})
+      if (prior) {
+        if (prior.order_id !== id || prior.minutes !== minutes || prior.previous_ready_at !== expectedReadyAt) return null
+        return {updated:true,readyAt:prior.new_ready_at,changedAt:prior.created_at}
+      }
+      const order=await store.collection('orders').findOne({_id:id,is_test:1,payment_state:'paid',pickup_type:'asap',kitchen_status:{$in:['new','preparing']},requested_ready_at:expectedReadyAt},{session})
+      if (!order) return null
+      const ready=pickupReadyAt(minutes,new Date(now))
+      await store.collection('orders').updateOne({_id:id},{$set:{requested_ready_at:ready,ready_time_updated_at:now,updated_at:now}},{session})
+      await store.collection('order_status_events').insertOne({_id:eventId,id:eventId,order_id:id,kind:'pickup_time',minutes,previous_status:order.kitchen_status,new_status:order.kitchen_status,previous_ready_at:order.requested_ready_at,new_ready_at:ready,actor_type:'admin',created_at:now},{session})
+      return {updated:true,readyAt:ready,changedAt:now}
+    })
+    return result ? json(result) : json({error:'This order changed or is no longer waiting/preparing. Refresh before editing its pickup time.'},409)
+  }
+  if (path === '/api/kitchen/prep-time' && request.method === 'POST') {
+    const body = await boundedJson(request,1024)
+    if (!validPrepMinutes(body.minutes) || typeof body.requestId !== 'string' || !/^[a-f0-9-]{36}$/.test(body.requestId)) return json({error:'Choose 15–120 minutes in 5-minute steps.'},400)
+    const minutes=body.minutes, requestId=body.requestId
+    const result=await store.transaction(async session=>{
+      const receiptId=`pickup-settings:${requestId}`
+      const receipt=await store.collection('order_status_events').findOne({_id:receiptId},{session})
+      if (receipt) {
+        if (receipt.minutes !== minutes) return null
+        return {prepMinutes:minutes,updatedOrders:receipt.updated_orders,changedAt:receipt.created_at}
+      }
+      const settings=await store.collection('restaurant_settings').findOne({_id:1},{session})
+      if (!settings) throw new Error('Settings missing')
+      prepMinutes(settings)
+      const ready=pickupReadyAt(minutes,new Date(now))
+      // This settings write serializes this change with payment confirmation.
+      await store.collection('restaurant_settings').updateOne({_id:1},{$set:{asap_prep_minutes:minutes,updated_at:now},$inc:{timing_sequence:1}},{session})
+      const orders=await store.collection('orders').find({is_test:1,payment_state:'paid',pickup_type:'asap',kitchen_status:{$in:['new','preparing']}},{session}).toArray()
+      for (const order of orders) {
+        await store.collection('orders').updateOne({_id:order._id},{$set:{requested_ready_at:ready,ready_time_updated_at:now,updated_at:now}},{session})
+        const id=`${requestId}:${order.id}:pickup`
+        await store.collection('order_status_events').insertOne({_id:id,id,order_id:order.id,kind:'pickup_time',previous_status:order.kitchen_status,new_status:order.kitchen_status,previous_ready_at:order.requested_ready_at,new_ready_at:ready,actor_type:'admin',created_at:now},{session})
+      }
+      await store.collection('order_status_events').insertOne({_id:receiptId,id:receiptId,kind:'pickup_settings',order_id:null,minutes,updated_orders:orders.length,created_at:now,actor_type:'admin'},{session})
+      return {prepMinutes:minutes,updatedOrders:orders.length,changedAt:now}
+    })
+    return result ? json(result) : json({error:'This time change was already used with another value. Refresh and try again.'},409)
   }
   if (path === '/api/kitchen/status' && request.method === 'POST') {
     const body = await boundedJson(request, 1024)
@@ -116,7 +165,7 @@ export async function mongoKitchen(request: Request, store: MongoStore, env: Tes
     const events = await store.collection('order_status_events').find({ order_id: id }).sort({ created_at: 1, _id: 1 }).toArray()
     const orderFields = ['id','order_number','customer_name','customer_phone','customer_email','pickup_type','selected_window_start','selected_window_end','payment_state','kitchen_status','subtotal_cents','tax_cents','total_cents','requested_ready_at','created_at','updated_at']
     const lineFields = ['id','item_name_snapshot','selected_options_json','quantity','unit_price_cents','line_total_cents','created_at','payment_attempt_id']
-    return json({ order: { ...fields(order, orderFields), payment_verified_at: order.accepted_at ?? null, ...await store.loyalty(order.customer_email) }, lines: lines.map(line => fields(line, lineFields)), payments: payments.map(payment => fields(payment, ['id','purpose','state','amount_cents','stripe_checkout_session_id','stripe_payment_intent_id','created_at','updated_at'])), attemptLines: attemptLines.map(line => fields(line, lineFields)), events: events.map(event => fields(event, ['id','previous_status','new_status','actor_type','created_at'])) })
+    return json({ order: { ...fields(order, orderFields), payment_verified_at: order.accepted_at ?? null, ...await store.loyalty(order.customer_email) }, lines: lines.map(line => fields(line, lineFields)), payments: payments.map(payment => fields(payment, ['id','purpose','state','amount_cents','stripe_checkout_session_id','stripe_payment_intent_id','created_at','updated_at'])), attemptLines: attemptLines.map(line => fields(line, lineFields)), events: events.map(event => fields(event, ['id','kind','previous_status','new_status','previous_ready_at','new_ready_at','actor_type','created_at'])) })
   }
   return json({ error: 'Not found' }, 404)
 }

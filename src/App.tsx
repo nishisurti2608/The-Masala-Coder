@@ -5,6 +5,9 @@ import { AboutPage } from './AboutPage'
 import { CheckoutReview } from './CheckoutReview'
 import { KitchenDashboard } from './KitchenDashboard'
 import { TrackOrderLookup } from './TrackOrderLookup'
+import { usePickupAvailability } from './usePickupAvailability'
+import { canStartPickup, kitchenClosed, pickupAvailabilityText } from './pickupOrderingState'
+import { PickupAvailability, KitchenClosedNotice } from './PickupAvailability'
 import { PostPaymentPage } from './PostPaymentPage'
 import { TestPaymentStatus } from './TestPaymentStatus'
 import { Icon } from './Icon'
@@ -79,6 +82,9 @@ function App() {
   const cartDialog = useRef<HTMLDialogElement>(null)
   const [reviewOpen, setReviewOpen] = useState(false)
   const [view, setView] = useState(() => window.location.hash === '#track' ? 'track' : window.location.hash === '#kitchen' ? 'kitchen' : window.location.hash.startsWith('#payment/') ? 'payment' : window.location.hash === '#about' ? 'about' : window.location.hash === '#menu' ? 'menu' : 'home')
+  const readiness=usePickupAvailability(view !== 'kitchen' && view !== 'payment')
+  const orderingEnabled=canStartPickup(readiness)
+  const isClosed=kitchenClosed(readiness)
   useEffect(() => {
     const updateView = () => {
       const hash = window.location.hash
@@ -115,7 +121,7 @@ function App() {
   const cartCount = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0)
   const cartTotalCents = previewSubtotalCents(menuItems, cart)
 
-  const addItem = (id: string) => setCart((current) => changePreviewQuantity(current, id, 1))
+  const addItem = (id: string) => { if(orderingEnabled) setCart((current) => changePreviewQuantity(current, id, 1)) }
   const removeItem = (id: string) => setCart((current) => changePreviewQuantity(current, id, -1))
   const closeCart = () => {
     cartDialog.current?.close()
@@ -142,10 +148,11 @@ function App() {
           <a className="header-phone" href="tel:+16478768813" aria-label="Call TMC"><Icon name="phone" /></a>
         </div>
       </header>
-      <div className="pickup-strip"><div className="content-width"><span><Icon name="pin" /><b>Pickup Only</b><span className="strip-location"> · Mississauga (1725 Matheson Blvd #3)</span><strong>No Delivery Available</strong></span><span className="pickup-estimate"><span />ASAP · about 30 mins*</span></div></div>
+      <div className="pickup-strip"><div className="content-width"><span><Icon name="pin" /><b>Pickup Only</b><span className="strip-location"> · Mississauga (1725 Matheson Blvd #3)</span><strong>No Delivery Available</strong></span><PickupAvailability status={readiness} /></div></div>
       <div className="preview-banner content-width" role="status"><strong>MENU PREVIEW</strong><span>Local testing only. Sandbox checkout uses test cards; no real orders or payments are taken.</span></div>
       <main id="main-content">
-      {view === 'track' ? <TrackOrderLookup /> : view === 'about' ? <AboutPage onBrowse={() => browseMenu()} /> : view === 'home' ? <HomePage items={menuItems} categories={categories} onBrowse={browseMenu} onAdd={addItem} /> : <>
+      {isClosed && <KitchenClosedNotice />}
+      {view === 'track' ? <TrackOrderLookup /> : view === 'about' ? <AboutPage onBrowse={() => browseMenu()} /> : view === 'home' ? <HomePage orderingEnabled={orderingEnabled} pickupLabel={pickupAvailabilityText(readiness)} items={menuItems} categories={categories} onBrowse={browseMenu} onAdd={addItem} /> : <>
       <section className="menu-section content-width" id="menu">
         <div className="section-heading">
           <div><p className="eyebrow">FROM OUR KITCHEN</p><h1>Pickup menu</h1></div>
@@ -168,7 +175,7 @@ function App() {
               <div className="menu-card-body">
                 <div className="item-title-row"><h3>{item.name}</h3><strong>${item.price.toFixed(2)}</strong></div>
                 <p className="item-note">{item.category === 'Extras' ? 'Optional menu extra' : item.category === 'Combos' ? 'TMC combo' : item.category === 'Drinks' ? 'Add a drink to your pickup' : 'Prepared fresh for pickup'}</p>
-                <button className="add-button" type="button" onClick={() => addItem(item.id)}><span>+</span> Add to preview cart</button>
+                <button className="add-button" type="button" disabled={!orderingEnabled} onClick={() => addItem(item.id)}><span>+</span> {isClosed ? 'Kitchen is closed' : 'Add to preview cart'}</button>
               </div>
             </article>
           ))}
@@ -192,8 +199,9 @@ function App() {
         if (event.target === event.currentTarget) closeCart()
       }}>
         <div className="cart-drawer">
+          {isClosed && <p className="quote-error" role="status">Kitchen is closed. Pickup orders are temporarily unavailable. Your cart is saved on this page.</p>}
           <div className="drawer-heading"><div><p className="eyebrow">PREVIEW ONLY</p><h2 id="cart-heading">Pickup cart</h2></div><button className="close-button" type="button" onClick={closeCart} aria-label="Close cart" autoFocus>×</button></div>
-          {reviewOpen && cartCount > 0 ? <CheckoutReview cart={cart} onBack={() => setReviewOpen(false)} /> : cartCount === 0 ? <div className="empty-cart"><span aria-hidden="true">▣</span><p>Your cart is empty.</p><button className="add-button" type="button" onClick={closeCart}>Browse menu</button></div> : <>
+          {reviewOpen && cartCount > 0 ? <CheckoutReview readiness={readiness} cart={cart} onBack={() => setReviewOpen(false)} /> : cartCount === 0 ? <div className="empty-cart"><span aria-hidden="true">▣</span><p>Your cart is empty.</p><button className="add-button" type="button" onClick={closeCart}>Browse menu</button></div> : <>
             <div className="cart-lines">{menuItems.filter((item) => cart[item.id]).map((item) => (
               <div className="cart-line" key={item.id}>
                 <div className="cart-line-details">
@@ -201,7 +209,7 @@ function App() {
                   <div className="quantity-controls" role="group" aria-label={`Quantity for ${item.name}`}>
                     <button className="quantity-button" onClick={() => removeItem(item.id)} type="button" aria-label={`Remove one ${item.name}`}>−</button>
                     <b aria-live="polite" aria-atomic="true"><span className="sr-only">Quantity: </span>{cart[item.id]}</b>
-                    <button className="quantity-button" onClick={() => addItem(item.id)} type="button" aria-label={`Add one ${item.name}`}>+</button>
+                    <button className="quantity-button" disabled={!orderingEnabled} onClick={() => addItem(item.id)} type="button" aria-label={`Add one ${item.name}`}>+</button>
                   </div>
                 </div>
                 <b>${(previewLineCents(item.price, cart[item.id]) / 100).toFixed(2)}</b>
@@ -209,7 +217,7 @@ function App() {
             ))}</div>
             <div className="cart-total" aria-live="polite" aria-atomic="true"><span>Subtotal (CAD, before tax)</span><strong>${(cartTotalCents / 100).toFixed(2)}</strong></div>
             <div className="checkout-block"><strong>Local test checkout</strong><span>Review your details and total before starting a sandbox payment. Only a verified test payment creates a test kitchen ticket.</span></div>
-            <button className="button-primary" style={{ marginTop: 12 }} type="button" onClick={() => setReviewOpen(true)}>Review pickup details</button>
+            <button className="button-primary" style={{ marginTop: 12 }} type="button" disabled={!orderingEnabled} onClick={() => setReviewOpen(true)}>{isClosed ? 'Kitchen is closed' : 'Review pickup details'}</button>
             <button className="checkout-disabled" type="button" disabled>Live payments disabled</button>
           </>}
         </div>

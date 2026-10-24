@@ -34,7 +34,7 @@ export async function testPayments(request: Request, env: TestEnv, injected?: Ga
     try {
       const settings = await env.DB.prepare('SELECT ordering_paused FROM restaurant_settings WHERE id = 1').first<{ ordering_paused: number }>()
       if (!settings) throw new Error('Missing settings')
-      return json({ testMode: true, stripeConfigured: stripeConfigured(env), kitchenConnected: await kitchenConnected(env.DB), orderingPaused: settings.ordering_paused === 1, acceptingAsap: acceptingAsap(now), scheduledEnabled: false })
+      return json({ testMode: true, stripeConfigured: stripeConfigured(env), kitchenConnected: await kitchenConnected(env.DB), orderingPaused: settings.ordering_paused === 1, acceptingAsap: acceptingAsap(now), prepMinutes: 30, scheduledEnabled: false })
     } catch { return json({ error: 'Local database is unavailable. Test checkout is blocked.' }, 503) }
   }
   if (path === '/api/test/order-status' && request.method === 'POST') {

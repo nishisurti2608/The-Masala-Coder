@@ -1,3 +1,4 @@
+import { prepMinutes, pickupReadyAt } from './pickupTiming.ts'
 import { queueCustomerEmail } from './emailOutbox.ts'
 import { lookupTracking } from './mongoTracking.ts'
 import Stripe from 'stripe'
@@ -20,7 +21,7 @@ export async function mongoPayments(request: Request, env: TestEnv, store: Mongo
     try {
       const settings = await store.collection('restaurant_settings').findOne({ _id: 1 })
       if (!settings) throw new Error('Missing settings')
-      return json({ testMode: true, stripeConfigured: stripeConfigured(env), kitchenConnected: await store.heartbeatConnected(), orderingPaused: settings.ordering_paused === 1, acceptingAsap: acceptingAsap(now), scheduledEnabled: false })
+      return json({ testMode: true, stripeConfigured: stripeConfigured(env), kitchenConnected: await store.heartbeatConnected(), orderingPaused: settings.ordering_paused !== 0, prepMinutes: prepMinutes(settings), acceptingAsap: acceptingAsap(now), scheduledEnabled: false })
     } catch { return json({ error: 'MongoDB is unavailable. Test checkout is blocked.' }, 503) }
   }
   if (path === '/api/test/order-status' && request.method === 'POST') {
@@ -31,7 +32,7 @@ export async function mongoPayments(request: Request, env: TestEnv, store: Mongo
       const accessFilter = { _id: await hash(body.token), expires_at: { $gt: new Date().toISOString() } }
       const saved = await store.collection('test_checkout_requests').findOne(accessFilter) ?? await store.collection('order_tracking_tokens').findOne(accessFilter)
       const row = saved && await store.collection('orders').findOne({ _id: saved.order_id, is_test: 1 })
-      const order = row ? fields(row, ['order_number','payment_state','kitchen_status','requested_ready_at']) : null
+      const order = row ? fields(row, ['order_number','payment_state','kitchen_status','requested_ready_at','ready_time_updated_at']) : null
       if (!order) return json({ error: 'Order reference is unavailable or expired.' }, 404)
       return json({ ...order, verified: order.payment_state === 'paid' })
     } catch { return json({ error: 'Cannot verify this order right now. Do not pay again; retry this status check.' }, 503) }
@@ -66,13 +67,16 @@ export async function mongoPayments(request: Request, env: TestEnv, store: Mongo
         return json({ error: 'Saved order items could not be verified. Retry after storage is repaired.' }, 503)
       }
       const accepted = new Date().toISOString()
-      const ready = new Date(Date.now() + 30 * 60000).toISOString()
       await store.transaction(async tx => {
         if (await store.collection('stripe_events').findOne({ _id: event.id }, { session: tx })) return
         const currentAttempt = await store.collection('payment_attempts').findOne({ _id: attempt.id }, { session: tx })
         const currentOrder = await store.collection('orders').findOne({ _id: order.id }, { session: tx })
         if (!currentAttempt || !currentOrder || currentAttempt.stripe_checkout_session_id !== session.id || currentAttempt.amount_cents !== session.amount_total || currentOrder.total_cents !== order.total_cents || currentOrder.is_test !== 1) throw new Error('Payment changed')
         if (currentOrder.payment_state === 'pending' && currentAttempt.state === 'pending') {
+          const settings=await store.collection('restaurant_settings').findOne({_id:1},{session:tx})
+          if (!settings) throw new Error('Settings missing')
+          const ready=pickupReadyAt(prepMinutes(settings),new Date(accepted))
+          await store.collection('restaurant_settings').updateOne({_id:1},{$inc:{timing_sequence:1}},{session:tx})
           const currentLines = await store.collection('payment_attempt_lines').find({ payment_attempt_id: attempt.id }, { session: tx }).sort({ _id: 1 }).toArray()
           if (JSON.stringify(currentLines) !== JSON.stringify(snapshot)) throw new Error('Saved items changed')
           await store.collection('payment_attempts').updateOne({ _id: attempt.id, state: 'pending' }, { $set: { state: 'succeeded', stripe_payment_intent_id: session.payment_intent, updated_at: accepted } }, { session: tx })
@@ -112,7 +116,9 @@ export async function mongoPayments(request: Request, env: TestEnv, store: Mongo
       if (!old || old.state !== 'pending') return json({ error: 'This payment is already being processed. Check your order status instead of paying again.' }, 409)
     }
     const settings = await store.collection('restaurant_settings').findOne({ _id: 1 })
+    if (settings?.ordering_paused === 1) return json({error:'Kitchen is closed. Pickup orders are temporarily unavailable.'},503)
     if (!settings || settings.ordering_paused !== 0 || settings.order_cutoff_local_time !== '00:30' || !acceptingAsap(now) || !await store.heartbeatConnected()) return json({ error: 'Test checkout is paused. Keep the kitchen dashboard signed in and connected, and check opening hours.' }, 503)
+    prepMinutes(settings)
     if (!saved) {
       const orderId = crypto.randomUUID()
       const attemptId = crypto.randomUUID()

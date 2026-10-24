@@ -41,3 +41,4 @@
 .post-payment-header > div > a:last-child { color: #111; font-size: 12px; }
 .post-payment-footer { text-align: center; color: var(--muted); font-size: 11px; line-height: 1.9; padding-block: 0 30px; }
 @media (max-width:650px) { .post-payment-header > div { flex-wrap: wrap; gap: 12px; padding-block: 16px; } .post-payment-header > div > span { margin-left: auto; } .post-payment-header > div > a:last-child { width: 100%; text-align: center; } }
+.tracking-time-update { border-left: 4px solid #F5C033; background: #f5c03318; padding: 12px 16px; font-size: 13px; line-height: 1.6; }

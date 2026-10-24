@@ -176,3 +176,27 @@ Render the payment return as a dedicated TMC pickup-tracking page with help phon
 Add rendering checks for a dedicated tracker without lookup fields/menu-preview distractions, pending payment, Preparing/Ready/Picked-up and stale state. Assert that both legacy and Atlas checkout session success URLs point directly to the checkout token's tracker. Browser confirmed the dedicated layout on an existing paid synthetic order without altering any saved orders.
 
 Validation for Step 12: lint, build, all 43 unit/behavior tests and the actual Atlas integration check passed. Browser full reload confirmed the title “TMC | Track Your Pickup” and the focused tracking layout; initial loading correctly waits for the server before displaying an accepted stage.
+
+## Step 13: owner-controlled pickup time and kitchen offline mode
+
+Owner requested manual pickup-time editing during busy periods and a single offline control; explicitly confirmed it should affect waiting/preparing customers and new orders. [Manual pickup controls](MANUAL_PICKUP_CONTROLS.md) records the requirement extension, exact timing semantics and validation. This is manual staff input, not automatic workload-based estimation. SRS baseline, menu, prices, paid-order verification and production release gates remain intact.
+
+Add authenticated pickup-time setting and transactional updates of New/Preparing paid ASAP estimates, old/new audit history, safe request-receipt replay and serialization with payment confirmation. Trackers receive saved time and an update notice; checkout/storefront read server timing. Rename pause/resume controls to Go offline / Go online and show persisted pickup availability. Already-paid orders and in-flight verified payments remain safe while new checkout is blocked.
+
+Validation: lint, build, all 45 tests and real Atlas integration pass. Browser confirmed new controls and offline/online behavior; public readiness showed orderingPaused true after Go offline. Restored the previous online state and retained the owner's 30-minute default. No owner order estimates/statuses were changed for UI testing. No additional dependencies, collections, migration or release actions.
+
+## Step 14: individual order pickup estimates
+
+Owner clarified that staff must edit time independently for each incoming order. Supports the owner-approved manual timing extension in [Manual pickup controls](MANUAL_PICKUP_CONTROLS.md), FR-031/043/044 and NFR-003/007; automatic dynamic estimates remain deferred. Add a dedicated control to each New/Preparing ticket and an authenticated, transactional API changing only that paid ASAP order's estimate and audit entry. Preserve all other orders, default time, statuses, payment verification and amounts. Customer tracking reads the updated time through the existing poll.
+
+Reject stale expected-time edits, invalid minutes, Ready/Picked-up, unpaid/refunded, scheduled and non-test records. Deduplicate retries with the audit event identity; retain uncertain client request identities. Move the kitchen-wide control to Settings and label the bulk action explicitly to distinguish its effect. No owner order was edited for testing; actual Atlas validation uses isolated synthetic collections only.
+
+Validation: lint, build and all 46 tests pass. Real Atlas integration passed with isolated synthetic data: only the selected order changes, new-order default/other customer stay unchanged, New and Preparing edits succeed, stale/invalid/unauthenticated/cross-origin and ineligible order edits fail, forced failure rolls back both ETA/audit, and concurrent retries produce one change. Browser confirmed the bulk control is now confined to Kitchen settings. The current owner kitchen has no active orders, so no synthetic paid ticket was manufactured there for UI testing. Existing offline state was preserved.
+
+## Step 15: customer-facing kitchen closed state
+
+Owner requested clear “Kitchen is closed” messaging and no website ordering when offline. Implements FR-014/NFR-006/007/AC-008 without changing paid-order handling. Lift validated readiness polling to the storefront and share its result with cart/checkout. Display a prominent closed notice on storefront views and closed status in the header/hero/cart/checkout; disable add/quick-add/menu/cart-increase/review/payment paths. Retain menu browsing, quantity decreases and paid tracking. Unknown/malformed readiness fails closed. The server returns customer-facing closed text and does not create an order or Stripe session for an offline checkout.
+
+Validation: lint, build, all 49 tests and real Atlas integration passed. Tests cover offline/disconnected/hours states, malformed readiness, disabled homepage add controls, online re-enabling and server rejection without order/payment-session creation. No menu/prices, credentials, system configuration or release state changed. The existing kitchen offline setting was preserved.
+
+Browser confirmation with the kitchen's existing offline setting: homepage shows “Kitchen is closed” in the main banner/header/hero, all five featured/quick-add buttons are disabled, and all 43 menu add buttons are disabled. Menu browsing remains available. No availability setting was changed during this check.

@@ -2,6 +2,8 @@ import { Icon } from './Icon'
 
 type HomeItem = { id: string; name: string; category: string; price: number; image?: string }
 type HomePageProps = {
+  orderingEnabled?: boolean
+  pickupLabel?: string
   items: readonly HomeItem[]
   categories: readonly string[]
   onBrowse: (category?: string) => void
@@ -17,7 +19,7 @@ const categoryDetails: Record<string, { icon: 'snack' | 'burger' | 'bowl' | 'com
   Extras: { icon: 'extras', copy: 'Cheese, chutney, naan & more' },
 }
 
-export function HomePage({ items, categories, onBrowse, onAdd }: HomePageProps) {
+export function HomePage({ items, categories, onBrowse, onAdd, orderingEnabled=false, pickupLabel='Pickup ordering temporarily unavailable' }: HomePageProps) {
   const featured = ['paneer-royal', 'spicy-paneer-royal', 'veggie-burger', 'pav-bhaji']
     .map((id) => items.find((item) => item.id === id)!)
   const samosa = items.find((item) => item.id === 'samosa-two')!
@@ -36,7 +38,7 @@ export function HomePage({ items, categories, onBrowse, onAdd }: HomePageProps) 
         <div className="hero-perks">
           <span><Icon name="pin" /> Mississauga pickup</span>
           <span><Icon name="bag" /> Your TMC favourites</span>
-          <span><Icon name="clock" /> ASAP · about 30 min*</span>
+          <span><Icon name="clock" /> {pickupLabel}</span>
         </div>
         <p className="preview-fineprint">*Planned pickup estimate. Menu preview only; online ordering is not yet available.</p>
       </div>
@@ -54,10 +56,10 @@ export function HomePage({ items, categories, onBrowse, onAdd }: HomePageProps) 
         <div className="featured-grid">
           {featured.map((item) => <article className="featured-card" key={item.id}>
             <div className="featured-photo"><img src={item.image ?? '/images/pav-bhaji-stitch.jpg'} alt={item.name} loading="lazy" /><span className="featured-tag">{item.category}</span>{!item.image && <span className="design-image-tag">Design image</span>}</div>
-            <div className="featured-body"><h3>{item.name}</h3><p>{item.category === 'Burgers & fries' ? 'Explore our burgers & fries menu.' : 'A favourite from our snacks menu.'}</p><span className="item-detail">TMC · Pickup menu</span><div className="featured-price"><strong>${item.price.toFixed(2)}</strong><button className="button-primary" type="button" onClick={() => onAdd(item.id)} aria-label={`Add ${item.name} to preview cart`}><span aria-hidden="true">+</span> Add</button></div></div>
+            <div className="featured-body"><h3>{item.name}</h3><p>{item.category === 'Burgers & fries' ? 'Explore our burgers & fries menu.' : 'A favourite from our snacks menu.'}</p><span className="item-detail">TMC · Pickup menu</span><div className="featured-price"><strong>${item.price.toFixed(2)}</strong><button className="button-primary" type="button" disabled={!orderingEnabled} onClick={() => onAdd(item.id)} aria-label={`Add ${item.name} to preview cart`}><span aria-hidden="true">+</span> Add</button></div></div>
           </article>)}
         </div>
-        <div className="quick-add"><span className="quick-icon"><Icon name="bowl" /></span><div><h3>Add a Side: {fries.name}</h3><p>A little extra for your pickup cart.</p></div><strong>${fries.price.toFixed(2)}</strong><button type="button" className="button-dark" onClick={() => onAdd(fries.id)} aria-label={`Add ${fries.name} to preview cart`}>+ Quick Add</button></div>
+        <div className="quick-add"><span className="quick-icon"><Icon name="bowl" /></span><div><h3>Add a Side: {fries.name}</h3><p>A little extra for your pickup cart.</p></div><strong>${fries.price.toFixed(2)}</strong><button type="button" className="button-dark" disabled={!orderingEnabled} onClick={() => onAdd(fries.id)} aria-label={`Add ${fries.name} to preview cart`}>+ Quick Add</button></div>
       </div>
     </section>
 

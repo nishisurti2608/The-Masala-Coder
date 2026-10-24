@@ -63,3 +63,13 @@ test('About Us: menu and location links retain pickup-only preview boundaries', 
   assert.ok(!html.includes('Jain'))
   assert.ok(!html.includes('curbside'))
 })
+
+
+test('FR-014: closed homepage keeps menu browsing but disables every featured/quick-add button',()=>{
+  const html=renderToStaticMarkup(createElement(HomePage,{items,categories,orderingEnabled:false,pickupLabel:'Kitchen is closed',onBrowse(){},onAdd(){}}))
+  assert.ok(html.includes('Kitchen is closed'))
+  assert.equal((html.match(/<button[^>]*disabled/g)||[]).length,5)
+  assert.ok(html.includes('Browse Pickup Menu'))
+  const open=renderToStaticMarkup(createElement(HomePage,{items,categories,orderingEnabled:true,onBrowse(){},onAdd(){}}))
+  assert.equal((open.match(/<button[^>]*disabled/g)||[]).length,0)
+})

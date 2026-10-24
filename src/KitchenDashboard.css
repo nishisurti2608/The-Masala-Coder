@@ -112,3 +112,15 @@
 @media (max-width: 1200px) { .is-signed-in .kitchen-orders { grid-template-columns: repeat(2,minmax(0,1fr)); } .kitchen-board-heading { align-items: start; flex-direction: column; } }
 @media (max-width: 900px) { .kitchen-layout.is-signed-in { grid-template-columns: 190px minmax(0,1fr); } .kitchen-sidebar { padding-inline: 10px; } .kitchen-brand { font-size: 12px; gap: 7px; } .kitchen-brand small { font-size: 9px; } .is-signed-in .kitchen-page { padding: 22px; } .kitchen-stats { gap: 10px; } .kitchen-stat { padding: 15px; } .is-signed-in .kitchen-orders { grid-template-columns: 1fr; } }
 @media (max-width: 650px) { .kitchen-layout.is-signed-in { display: block; } .kitchen-sidebar { position: static; height: auto; padding: 18px 14px; } .kitchen-brand { margin: 0 0 18px; } .kitchen-sidebar-label, .kitchen-sidebar-bottom { display: none; } .kitchen-sidebar nav { display: flex; flex-wrap: wrap; gap: 6px; } .kitchen-sidebar nav button { padding: 10px; font-size: 11px; gap: 6px; } .kitchen-sidebar nav button > span { font-size: 15px; width: auto; } .is-signed-in .kitchen-page { padding: 20px 14px; } .kitchen-stats { gap: 7px; } .kitchen-stat { padding: 12px 8px; border-left-width: 3px; } .kitchen-stat span { font-size: 10px; } .kitchen-stat strong { font-size: 28px; } .kitchen-stat small { font-size: 9px; } .kitchen-settings-grid { grid-template-columns: 1fr; } .kitchen-mail summary { flex-direction: column; } }
+.kitchen-pickup-controls { padding: 22px; background: white; border: 1px solid #ddd; border-radius: 12px; margin: 20px 0; }
+.kitchen-pickup-controls h2 { font-size: 18px; margin: 0 0 8px; }
+.kitchen-pickup-controls p { font-size: 12px; line-height: 1.7; color: #62665c; }
+.kitchen-pickup-controls form { display: flex; align-items: end; flex-wrap: wrap; gap: 14px; margin-top: 16px; }
+.kitchen-pickup-controls label { display: grid; gap: 8px; font-size: 12px; }
+.kitchen-pickup-controls input { padding: 12px; max-width: 160px; border: 1px solid #bbb; border-radius: 6px; font: inherit; }
+.kitchen-notice { padding: 15px; border-radius: 7px; background: #afc07844; color: #263212; font-size: 13px; }
+.order-pickup-editor { padding: 14px 0; margin: 10px 0; border-block: 1px solid #eee; }
+.order-pickup-editor label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 8px; }
+.order-pickup-editor > div { display: flex; gap: 8px; flex-wrap: wrap; }
+.order-pickup-editor input { min-width: 70px; width: 80px; border: 1px solid #aaa; border-radius: 6px; padding: 10px; font: inherit; }
+.order-pickup-editor small { display: block; margin-top: 9px; font-size: 10px; line-height: 1.7; color: #666; }

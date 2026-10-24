@@ -102,3 +102,13 @@ New verified payments and saved Preparing/Ready changes queue email snapshots in
 `npm run mongodb:prepare` safely creates required runtime collections/indexes without changing orders. `npm run test:mongodb` exercises synthetic data in isolated temporary Atlas collections and removes only those test collections. It does not send external emails.
 
 After Stripe sandbox payment, customers return **directly to a dedicated live tracker for their own checkout**. They do not need to enter an order number/email again. The private `#payment/<token>` return page first waits for server verification, then shows Accepted → Preparing → Ready. The separate Track order lookup is for returning later or from another browser. Keep the private tracker URL to yourself. Local-only/sandbox restrictions still apply.
+
+## Busy kitchen and pickup availability
+
+In the kitchen dashboard, **Pickup preparation time → Update pickup time** sets a manual estimate (15–120 minutes, in five-minute steps). It updates all paid ASAP orders still waiting/preparing to that many minutes from now, and sets the duration for newly verified payments. Customers see the saved estimate on their trackers, including an update notice. Ready/picked-up orders stay unchanged. The initial default remains 30 minutes. Changes are recorded in order history and safely deduplicated on retry.
+
+**Go offline** stops new pickup checkout across the site; **Go online** restores availability subject to hours and the usual checks. Existing paid orders remain visible and trackable; payments already in progress are still safely processed after verification. Heartbeats cannot silently undo the offline setting. See [manual pickup controls](docs/MANUAL_PICKUP_CONTROLS.md).
+
+For an individual ticket, use **This order: ready in (minutes) → Update this order** on its New/Preparing card. The time counts from when you save. Only that customer’s estimate changes; other tickets and the new-order default stay unchanged. Their live tracker updates automatically. The separate **Update all waiting orders** control is under Kitchen settings. Neither time control accepts an order or changes its payment amount.
+
+When the kitchen is offline, customers see **Kitchen is closed** on the website. Add-to-cart, quick-add, quantity increases, checkout review and payment are disabled, while menu browsing and already-paid tracking stay available. Availability refreshes automatically; server checkout blocks new orders immediately according to saved kitchen state. Unknown/unavailable status also disables ordering.

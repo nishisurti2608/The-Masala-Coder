@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import {canStartPickup,kitchenClosed} from './pickupOrderingState'
+import type {PickupReadiness} from './pickupOrderingState'
 import { validateContact } from './checkoutContact'
 import type { ContactDetails, ContactErrors } from './checkoutContact'
 import type { PreviewCart } from './previewCart'
@@ -14,7 +16,7 @@ function isQuote(value: unknown): value is Quote {
 }
 const money = (cents: number) => `$${(cents / 100).toFixed(2)}`
 
-export function CheckoutReview({ cart, onBack }: { cart: PreviewCart; onBack: () => void }) {
+export function CheckoutReview({ cart, onBack, readiness }: { cart: PreviewCart; onBack: () => void; readiness: PickupReadiness|null }) {
   const [errors, setErrors] = useState<ContactErrors>({})
   const [quote, setQuote] = useState<Quote | null>(null)
   const [failure, setFailure] = useState('')
@@ -22,21 +24,7 @@ export function CheckoutReview({ cart, onBack }: { cart: PreviewCart; onBack: ()
   const request = useRef<AbortController | null>(null)
   const form = useRef<HTMLFormElement>(null)
   const checkoutToken = useRef<string | null>(null)
-  const [readiness, setReadiness] = useState<{ stripeConfigured: boolean; kitchenConnected: boolean; orderingPaused: boolean; acceptingAsap: boolean } | null>(null)
-  const testReady = !!readiness?.stripeConfigured && readiness.kitchenConnected && !readiness.orderingPaused && readiness.acceptingAsap
-  useEffect(() => {
-    let active = true
-    const check = async () => {
-      try {
-        const result = await fetch('/api/test/readiness', { cache: 'no-store', signal: AbortSignal.timeout(10000) })
-        const data = await result.json()
-        if (active) setReadiness(result.ok && data.testMode === true ? data : null)
-      } catch { if (active) setReadiness(null) }
-    }
-    void check()
-    const timer = setInterval(() => { void check() }, 10000)
-    return () => { active = false; clearInterval(timer) }
-  }, [])
+  const testReady=canStartPickup(readiness)
   useEffect(() => () => {
     request.current?.abort()
     request.current = null
@@ -50,7 +38,7 @@ export function CheckoutReview({ cart, onBack }: { cart: PreviewCart; onBack: ()
     setErrors(invalid)
     setQuote(null)
     setFailure('')
-    if (Object.keys(invalid).length) return
+    if (!testReady || Object.keys(invalid).length) return
     setLoading(true)
     const controller = new AbortController()
     request.current?.abort()
@@ -83,7 +71,7 @@ export function CheckoutReview({ cart, onBack }: { cart: PreviewCart; onBack: ()
     const contact: ContactDetails = { name: String(fields.get('name') ?? ''), mobile: String(fields.get('mobile') ?? ''), email: String(fields.get('email') ?? '') }
     const invalid = validateContact(contact)
     setErrors(invalid)
-    if (Object.keys(invalid).length) return
+    if (!testReady || Object.keys(invalid).length) return
     checkoutToken.current ??= [...crypto.getRandomValues(new Uint8Array(32))].map(n => n.toString(16).padStart(2, '0')).join('')
     setLoading(true); setFailure('')
     const controller = new AbortController()
@@ -106,9 +94,9 @@ export function CheckoutReview({ cart, onBack }: { cart: PreviewCart; onBack: ()
     <button className="checkout-back" type="button" onClick={onBack}>← Back to cart</button>
     <h3 id="checkout-preview-heading">Guest checkout preview</h3>
     <p className="checkout-preview-note">Use made-up test details only. Checking the total keeps your contact details in this form. Starting a sandbox payment saves a pending test checkout locally; only a verified test payment creates a kitchen ticket.</p>
-    <div className="checkout-pickup"><strong>Store pickup only</strong><span>1725 Matheson Blvd Unit #3, Mississauga</span><small>Planned ASAP estimate: 30 minutes after order acceptance. Pickup scheduling is not connected yet.</small></div>
+    <div className="checkout-pickup"><strong>Store pickup only</strong><span>1725 Matheson Blvd Unit #3, Mississauga</span><small>{readiness ? `ASAP pickup estimate: about ${readiness.prepMinutes} minutes after payment verification.` : 'Checking the kitchen pickup estimate…'} Pickup scheduling is not connected yet.</small></div>
     <form ref={form} onSubmit={review}>
-      <fieldset disabled={loading}>
+      <fieldset disabled={loading || !testReady}>
         <legend className="sr-only">Guest contact details</legend>
         {([
           ['name', 'Your name', 'text', 'name', 100],
@@ -121,7 +109,7 @@ export function CheckoutReview({ cart, onBack }: { cart: PreviewCart; onBack: ()
         </label>)}
       </fieldset>
       <p className="checkout-email-note">After your sandbox payment, you return directly to your live order tracker—no order number or email re-entry needed. It updates after the server verifies payment and as the kitchen prepares your order. Test email updates go only to the configured test inbox. No SMS is sent.</p>
-      <button className="button-primary review-total-button" type="submit" disabled={loading}>{loading ? 'Checking menu and total…' : 'Check total with HST'}</button>
+      <button className="button-primary review-total-button" type="submit" disabled={loading || !testReady}>{loading ? 'Checking menu and total…' : 'Check total with HST'}</button>
     </form>
     {failure && <p className="quote-error" role="alert">{failure}</p>}
     {quote && <div className="verified-quote" role="status">
@@ -129,7 +117,7 @@ export function CheckoutReview({ cart, onBack }: { cart: PreviewCart; onBack: ()
       <dl><div><dt>Subtotal</dt><dd>{money(quote.subtotalCents)}</dd></div><div><dt>HST (13%)</dt><dd>{money(quote.taxCents)}</dd></div><div className="quote-total"><dt>Total (CAD)</dt><dd>{money(quote.totalCents)}</dd></div></dl>
       <p>This is a price estimate, not an accepted order. Prices and availability must be checked again before payment.</p>
     </div>}
-    <div className="checkout-block"><strong>Stripe sandbox only</strong><span>{!readiness?.stripeConfigured ? 'Finish local Stripe key and webhook listener setup.' : !readiness.kitchenConnected ? 'Open and sign in to the kitchen dashboard in another tab.' : readiness.orderingPaused ? 'Test checkout is paused in the kitchen dashboard.' : !readiness.acceptingAsap ? 'Test checkout is outside restaurant ordering hours.' : 'Test setup is ready. Use a Stripe test card; no real money is charged.'}</span><a href="/#kitchen" target="_blank" rel="noreferrer">Open kitchen dashboard ↗</a></div>
-    <button className="button-primary review-total-button" style={{ marginTop: 12 }} type="button" disabled={!testReady || !quote || loading} onClick={() => void payTest()}>{loading ? 'Working…' : testReady ? 'Pay with Stripe (test)' : 'Test payment not ready'}</button>
+    <div className="checkout-block"><strong>Stripe sandbox only</strong><span>{kitchenClosed(readiness) ? 'Kitchen is closed. Pickup orders are temporarily unavailable.' : !readiness ? 'Pickup ordering is temporarily unavailable while we check kitchen availability.' : !readiness.stripeConfigured ? 'Stripe sandbox setup is not ready.' : 'Test setup is ready. Use a Stripe test card; no real money is charged.'}</span><a href="/#kitchen" target="_blank" rel="noreferrer">Open kitchen dashboard ↗</a></div>
+    <button className="button-primary review-total-button" style={{ marginTop: 12 }} type="button" disabled={!testReady || !quote || loading} onClick={() => void payTest()}>{loading ? 'Working…' : kitchenClosed(readiness) ? 'Kitchen is closed' : testReady ? 'Pay with Stripe (test)' : 'Test payment not ready'}</button>
   </section>
 }
