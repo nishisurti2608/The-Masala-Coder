@@ -49,7 +49,7 @@ Local sign-in uses a salted PBKDF2-SHA-256 password hash (100,000 iterations, ra
 
 1. Keep the CLI listener and signed-in kitchen tab open.
 2. In the storefront, add food, open Cart, and choose **Review pickup details**.
-3. Use made-up contact details. **Check total with HST**, then choose **Pay with Stripe (test)**. The app revalidates prices, contact details, stock, opening/cutoff hours, pause state, kitchen presence and durable pending storage before creating a Stripe session.
+3. Use made-up contact details. **Check total with HST**, then choose **Pay with Stripe (test)**. The app revalidates prices, contact details, stock, manual online/pause state, kitchen presence and durable pending storage before creating a Stripe session.
 4. Stripe-hosted Checkout displays **Sandbox**. Use a [Stripe test card](https://docs.stripe.com/testing), e.g. `4000 0012 4000 0000` (Canadian Visa), a future expiry and any valid test CVC. Never use a real card in testing.
 5. After payment, the return page waits for the server-verified event. Only then does it show the test order reference. The kitchen gets one ticket and a visual/sound alert when enabled.
 6. Move the order through the kitchen statuses. Picked-up tickets disappear from the active queue.
@@ -68,7 +68,7 @@ A pending return page does not mean accepted. If verification or storage fails, 
 
 ## Verification evidence
 
-- 36 automated tests pass, plus the comprehensive real-Atlas integration test, including real Stripe SDK signature verification on synthetic events, timestamp rejection, live-key/live-event rejection, amount/currency/metadata mismatch, duplicate/reordered payment events, missing item snapshots, atomic rollback/retry, legal kitchen transitions/audit, sign-in/session/CSRF/throttling, pause/stale heartbeat, and Toronto/Sunday/cutoff/DST boundaries for ASAP.
+- 36 automated tests pass, plus the comprehensive real-Atlas integration test, including real Stripe SDK signature verification on synthetic events, timestamp rejection, live-key/live-event rejection, amount/currency/metadata mismatch, duplicate/reordered payment events, missing item snapshots, atomic rollback/retry, legal kitchen transitions/audit, sign-in/session/CSRF/throttling, pause/stale heartbeat, and manual-only availability across midnight, Sunday and DST boundaries.
 - Lint and production build pass. The public client bundle was checked against configured Stripe secrets and contains neither. `.dev.vars`, `.kitchen-test-access.local`, and the Worker build's generated `.dev.vars` are ignored by Git; Worker artifacts containing local secrets must not be published.
 - Migrations 0003 and 0004 were applied locally only. Those are historical source-database migrations. The verified Atlas copy now supplies runtime storage. Migration 0004 invalidates legacy access-code sessions; it does not create a default account or change any orders.
 - Actual account sandbox test: Stripe-hosted Canadian Visa simulation showed $8.99 + $1.17 HST = $10.16. The verified CLI-forwarded event created exactly one paid test ticket. The customer return page showed server confirmation. The ticket subsequently reached `picked_up` and remained stored while leaving the active kitchen queue. No real funds moved.

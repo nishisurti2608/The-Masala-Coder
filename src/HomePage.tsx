@@ -1,4 +1,5 @@
 import { Icon } from './Icon'
+import { menuPhoto } from './menuPresentation'
 
 type HomeItem = { id: string; name: string; category: string; price: number; image?: string }
 type HomePageProps = {
@@ -21,9 +22,10 @@ const categoryDetails: Record<string, { icon: 'snack' | 'burger' | 'bowl' | 'com
 
 export function HomePage({ items, categories, onBrowse, onAdd, orderingEnabled=false, pickupLabel='Pickup ordering temporarily unavailable' }: HomePageProps) {
   const featured = ['paneer-royal', 'spicy-paneer-royal', 'veggie-burger', 'pav-bhaji']
-    .map((id) => items.find((item) => item.id === id)!)
-  const samosa = items.find((item) => item.id === 'samosa-two')!
-  const fries = items.find((item) => item.id === 'peri-peri-fries')!
+    .map((id) => items.find((item) => item.id === id))
+    .filter((item): item is HomeItem => item !== undefined)
+  const samosa = items.find((item) => item.id === 'samosa-two')
+  const fries = items.find((item) => item.id === 'peri-peri-fries')
 
   return <>
     <section className="home-hero content-width" aria-labelledby="home-heading">
@@ -43,10 +45,10 @@ export function HomePage({ items, categories, onBrowse, onAdd, orderingEnabled=f
         <p className="preview-fineprint">*Planned pickup estimate. Menu preview only; online ordering is not yet available.</p>
       </div>
       <div className="hero-visual">
-        <img src="/images/samosa-stitch.jpg" alt="Samosas with chutneys, from the supplied homepage design" fetchPriority="high" />
+        <img src={menuPhoto({ id: 'samosa-two' })} alt="TMC samosas with chutneys" fetchPriority="high" />
         <span className="photo-badge"><span /> A TASTE OF THE STREET</span>
-        <div className="hero-photo-caption"><div><small>FROM THE SNACKS MENU</small><strong>{samosa.name}</strong></div><span>${samosa.price.toFixed(2)}</span></div>
-        <span className="photo-disclaimer">Design image · serving may vary</span>
+        {samosa && <div className="hero-photo-caption"><div><small>FROM THE SNACKS MENU</small><strong>{samosa.name}</strong></div><span>${samosa.price.toFixed(2)}</span></div>}
+        <span className="photo-disclaimer">Serving may vary</span>
       </div>
     </section>
 
@@ -55,17 +57,17 @@ export function HomePage({ items, categories, onBrowse, onAdd, orderingEnabled=f
         <div className="section-heading"><div><p className="eyebrow">DISCOVER TMC</p><h2 id="featured-heading">Featured Favourites</h2></div><a className="text-link" href="#menu" onClick={() => onBrowse()}>View Full Pickup Menu <Icon name="arrow" /></a></div>
         <div className="featured-grid">
           {featured.map((item) => <article className="featured-card" key={item.id}>
-            <div className="featured-photo"><img src={item.image ?? '/images/pav-bhaji-stitch.jpg'} alt={item.name} loading="lazy" /><span className="featured-tag">{item.category}</span>{!item.image && <span className="design-image-tag">Design image</span>}</div>
+            <div className="featured-photo"><img src={menuPhoto(item)} alt={item.name} loading="lazy" /><span className="featured-tag">{item.category}</span></div>
             <div className="featured-body"><h3>{item.name}</h3><p>{item.category === 'Burgers & fries' ? 'Explore our burgers & fries menu.' : 'A favourite from our snacks menu.'}</p><span className="item-detail">TMC · Pickup menu</span><div className="featured-price"><strong>${item.price.toFixed(2)}</strong><button className="button-primary" type="button" disabled={!orderingEnabled} onClick={() => onAdd(item.id)} aria-label={`Add ${item.name} to preview cart`}><span aria-hidden="true">+</span> Add</button></div></div>
           </article>)}
         </div>
-        <div className="quick-add"><span className="quick-icon"><Icon name="bowl" /></span><div><h3>Add a Side: {fries.name}</h3><p>A little extra for your pickup cart.</p></div><strong>${fries.price.toFixed(2)}</strong><button type="button" className="button-dark" disabled={!orderingEnabled} onClick={() => onAdd(fries.id)} aria-label={`Add ${fries.name} to preview cart`}>+ Quick Add</button></div>
+        {fries && <div className="quick-add"><span className="quick-icon"><Icon name="bowl" /></span><div><h3>Add a Side: {fries.name}</h3><p>A little extra for your pickup cart.</p></div><strong>${fries.price.toFixed(2)}</strong><button type="button" className="button-dark" disabled={!orderingEnabled} onClick={() => onAdd(fries.id)} aria-label={`Add ${fries.name} to preview cart`}>+ Quick Add</button></div>}
       </div>
     </section>
 
     <section className="category-section content-width" id="categories" aria-labelledby="categories-heading">
       <div className="center-heading"><p className="eyebrow">CURATED MENU</p><h2 id="categories-heading">Explore Menu by Category</h2><p>Find your favourites, from street snacks to something on the side.</p></div>
-      <div className="category-grid">{categories.filter((name) => name !== 'All items').map((name) => <a key={name} href="#menu" className="category-tile" onClick={() => onBrowse(name)}><span className="tile-icon"><Icon name={categoryDetails[name].icon} /></span><div><h3>{name}</h3><p>{categoryDetails[name].copy}</p></div><Icon name="arrow" /></a>)}</div>
+      <div className="category-grid">{categories.filter((name) => name !== 'All items').map((name) => <a key={name} href="#menu" className="category-tile" onClick={() => onBrowse(name)}><span className="tile-icon"><Icon name={categoryDetails[name]?.icon ?? 'snack'} /></span><div><h3>{name}</h3><p>{categoryDetails[name]?.copy ?? 'Explore the pickup menu'}</p></div><Icon name="arrow" /></a>)}</div>
     </section>
   </>
 }
@@ -78,7 +80,7 @@ export function PickupDetails({ onBrowse }: { onBrowse: () => void }) {
           <div className="info-card"><h3><Icon name="pin" /> Kitchen Address</h3><p>1725 Matheson Blvd Unit #3<br />Mississauga, ON L4W 1Z1</p><a className="text-link" href="https://www.google.com/maps/search/?api=1&query=1725+Matheson+Blvd+Unit+3+Mississauga+ON+L4W+1Z1" target="_blank" rel="noreferrer">Get Directions ↗</a></div>
           <div className="info-card"><h3><Icon name="phone" /> Direct Line</h3><p>Questions about menu items or pickup:</p><a className="contact-phone" href="tel:+16478768813">(647) 876-8813</a></div>
         </div>
-        <div className="info-card operating-hours"><h3><Icon name="clock" /> Operating Hours</h3><div className="hours-grid"><p><strong>Monday–Saturday</strong><span>10:00 a.m.–1:00 a.m.</span></p><p><strong>Sunday</strong><span>11:00 a.m.–1:00 a.m.</span></p></div><p className="hours-note">America/Toronto · Planned order cutoff: 12:30 a.m.</p></div>
+        <div className="info-card operating-hours"><h3><Icon name="clock" /> Operating Hours</h3><div className="hours-grid"><p><strong>Monday–Saturday</strong><span>10:00 a.m.–1:00 a.m.</span></p><p><strong>Sunday</strong><span>11:00 a.m.–1:00 a.m.</span></p></div><p className="hours-note">America/Toronto · Pickup availability is managed by the kitchen.</p></div>
       </div>
       <div className="location-side">
         <a className="address-visual" href="https://www.google.com/maps/search/?api=1&query=1725+Matheson+Blvd+Unit+3+Mississauga+ON+L4W+1Z1" target="_blank" rel="noreferrer" aria-label="View TMC pickup location on Google Maps"><div className="map-art" aria-hidden="true"><Icon name="pin" /></div><div className="map-caption"><div><small>TMC MISSISSAUGA</small><span>1725 Matheson Blvd Unit #3</span></div><span className="map-button"><Icon name="arrow" /></span></div></a>

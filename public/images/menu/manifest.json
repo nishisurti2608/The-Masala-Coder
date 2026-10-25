@@ -1,0 +1,478 @@
+[
+  {
+    "source": "Bhakhari_Pizza.png",
+    "path": "/images/menu/bhakhari-pizza.webp",
+    "itemIds": [
+      "bhakhari-pizza"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 121518
+  },
+  {
+    "source": "Butter_Pavbhaji_Tawa_Pulao_Combo.png",
+    "path": "/images/menu/butter-pavbhaji-tawa-pulao-combo.webp",
+    "itemIds": [
+      "pav-bhaji-tava-pulao"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 101912
+  },
+  {
+    "source": "Cheese_Dabeli.png",
+    "path": "/images/menu/cheese-dabeli.webp",
+    "itemIds": [
+      "amul-cheese-dabeli"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 91862
+  },
+  {
+    "source": "Cheese_Vadapau.png",
+    "path": "/images/menu/cheese-vadapau.webp",
+    "itemIds": [],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 98272
+  },
+  {
+    "source": "Chinese_Combo.png",
+    "path": "/images/menu/chinese-combo.webp",
+    "itemIds": [],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 139126
+  },
+  {
+    "source": "Chole_Kulcha.png",
+    "path": "/images/menu/chole-kulcha.webp",
+    "itemIds": [
+      "chole-kulcha"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 139102
+  },
+  {
+    "source": "Coke.png",
+    "path": "/images/menu/coke.webp",
+    "itemIds": [],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 84782
+  },
+  {
+    "source": "Dabeli_2_Picies.png",
+    "path": "/images/menu/dabeli-2-picies.webp",
+    "itemIds": [
+      "dabeli-two"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 105122
+  },
+  {
+    "source": "Diet_Coke.png",
+    "path": "/images/menu/diet-coke.webp",
+    "itemIds": [],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 68066
+  },
+  {
+    "source": "Fanta.png",
+    "path": "/images/menu/fanta.webp",
+    "itemIds": [],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 66708
+  },
+  {
+    "source": "Fries.png",
+    "path": "/images/menu/fries.webp",
+    "itemIds": [
+      "fries"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 66924
+  },
+  {
+    "source": "Machurian.png",
+    "path": "/images/menu/machurian.webp",
+    "itemIds": [
+      "manchurian"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 140714
+  },
+  {
+    "source": "Malai_Garlic_Puff.png",
+    "path": "/images/menu/malai-garlic-puff.webp",
+    "itemIds": [
+      "malai-garlic-puff"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 85936
+  },
+  {
+    "source": "Masala_Tea.png",
+    "path": "/images/menu/masala-tea.webp",
+    "itemIds": [
+      "tea"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 76214
+  },
+  {
+    "source": "Noodle_Burger.png",
+    "path": "/images/menu/noodle-burger.webp",
+    "itemIds": [
+      "noodle-burger"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 125332
+  },
+  {
+    "source": "Paneer_Chilly.png",
+    "path": "/images/menu/paneer-chilly.webp",
+    "itemIds": [
+      "paneer-chilly"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 111972
+  },
+  {
+    "source": "Paneer_Royal_Burger.png",
+    "path": "/images/menu/paneer-royal-burger.webp",
+    "itemIds": [
+      "paneer-royal"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 88842
+  },
+  {
+    "source": "Paneer_Special_Rice.png",
+    "path": "/images/menu/paneer-special-rice.webp",
+    "itemIds": [
+      "paneer-rice"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 88596
+  },
+  {
+    "source": "Pau_bhaji.png",
+    "path": "/images/menu/pau-bhaji.webp",
+    "itemIds": [
+      "pav-bhaji"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 108100
+  },
+  {
+    "source": "Peri_Peri_Fries.png",
+    "path": "/images/menu/peri-peri-fries.webp",
+    "itemIds": [
+      "peri-peri-fries"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 84470
+  },
+  {
+    "source": "Rajma_Chawal.png",
+    "path": "/images/menu/rajma-chawal.webp",
+    "itemIds": [
+      "rajma-chawal"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 134056
+  },
+  {
+    "source": "Samosa.png",
+    "path": "/images/menu/samosa.webp",
+    "itemIds": [
+      "samosa-two"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 64008
+  },
+  {
+    "source": "Sev_Malai_Garlic_Puff.png",
+    "path": "/images/menu/sev-malai-garlic-puff.webp",
+    "itemIds": [
+      "sev-malai-garlic-puff"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 99570
+  },
+  {
+    "source": "Spicy_Paneer_Burger.png",
+    "path": "/images/menu/spicy-paneer-burger.webp",
+    "itemIds": [
+      "spicy-paneer-royal"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 89234
+  },
+  {
+    "source": "Spicy_Vegie_Burger.png",
+    "path": "/images/menu/spicy-vegie-burger.webp",
+    "itemIds": [
+      "spicy-veggie-burger"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 91448
+  },
+  {
+    "source": "TMC_SPecial_Cheese_Butter_Masala.png",
+    "path": "/images/menu/tmc-special-cheese-butter-masala.webp",
+    "itemIds": [
+      "cheese-paneer-naan"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 112214
+  },
+  {
+    "source": "TMC_SPecial_Cheese_Butter_Masala_with_Rice.png",
+    "path": "/images/menu/tmc-special-cheese-butter-masala-with-rice.webp",
+    "itemIds": [],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 107808
+  },
+  {
+    "source": "TMC_Special_Paneer_Butter_Masala.png",
+    "path": "/images/menu/tmc-special-paneer-butter-masala.webp",
+    "itemIds": [
+      "paneer-naan"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 115202
+  },
+  {
+    "source": "Tava Pulao.png",
+    "path": "/images/menu/tava-pulao.webp",
+    "itemIds": [
+      "tava-pulao"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 95490
+  },
+  {
+    "source": "Thumsup.png",
+    "path": "/images/menu/thumsup.webp",
+    "itemIds": [
+      "thums-up"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 64832
+  },
+  {
+    "source": "Vadapau.png",
+    "path": "/images/menu/vadapau.webp",
+    "itemIds": [
+      "vada-pav-one"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 88578
+  },
+  {
+    "source": "Vadapau_2_Pieces.png",
+    "path": "/images/menu/vadapau-2-pieces.webp",
+    "itemIds": [
+      "vada-pav-two"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 98222
+  },
+  {
+    "source": "Veg Noodels.png",
+    "path": "/images/menu/veg-noodels.webp",
+    "itemIds": [
+      "veg-noodles"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 135520
+  },
+  {
+    "source": "Viggie_Burger.png",
+    "path": "/images/menu/viggie-burger.webp",
+    "itemIds": [
+      "veggie-burger"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 101482
+  },
+  {
+    "source": "Water_Bottle.png",
+    "path": "/images/menu/water-bottle.webp",
+    "itemIds": [
+      "water"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 66652
+  },
+  {
+    "source": "chole_samosa_chat.png",
+    "path": "/images/menu/chole-samosa-chat.webp",
+    "itemIds": [
+      "chole-samosa-chaat"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 126882
+  },
+  {
+    "source": "logo.jpg",
+    "path": "/images/menu/logo.webp",
+    "itemIds": [],
+    "width": 1000,
+    "height": 996,
+    "bytes": 11148
+  },
+  {
+    "source": "samosa_chat.png",
+    "path": "/images/menu/samosa-chat.webp",
+    "itemIds": [
+      "samosa-chaat"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 141368
+  },
+  {
+    "source": "sezwan_Rice.png",
+    "path": "/images/menu/sezwan-rice.webp",
+    "itemIds": [
+      "fried-rice"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 106762
+  },
+  {
+    "source": "Aloo_Puff.png",
+    "path": "/images/menu/aloo-puff.webp",
+    "itemIds": [
+      "aloo-puff"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 83466
+  },
+  {
+    "source": "Amul_Cheese_Puff.png",
+    "path": "/images/menu/amul-cheese-puff.webp",
+    "itemIds": [
+      "amul-cheese-puff"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 70664
+  },
+  {
+    "source": "Dabeli.png",
+    "path": "/images/menu/dabeli.webp",
+    "itemIds": [
+      "dabeli-one"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 81426
+  },
+  {
+    "source": "Chole_Rice.png",
+    "path": "/images/menu/chole-rice.webp",
+    "itemIds": [
+      "chole-rice"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 125508
+  },
+  {
+    "source": "Pop.png",
+    "path": "/images/menu/pop.webp",
+    "itemIds": [
+      "pop"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 110654
+  },
+  {
+    "source": "chutneys.png",
+    "path": "/images/menu/chutneys.webp",
+    "itemIds": [
+      "chutney"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 64326
+  },
+  {
+    "source": "Extra_Cheese.png",
+    "path": "/images/menu/extra-cheese.webp",
+    "itemIds": [
+      "extra-cheese"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 64628
+  },
+  {
+    "source": "Garlic_Naan.png",
+    "path": "/images/menu/garlic-naan.webp",
+    "itemIds": [
+      "garlic-naan"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 111720
+  },
+  {
+    "source": "Kulcha.png",
+    "path": "/images/menu/kulcha.webp",
+    "itemIds": [
+      "extra-kulcha"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 80548
+  },
+  {
+    "source": "Butter_Naan.png",
+    "path": "/images/menu/butter-naan.webp",
+    "itemIds": [
+      "extra-naan"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 105810
+  }
+]

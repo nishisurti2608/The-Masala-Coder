@@ -21,20 +21,14 @@ type Quote = { lines: { id: string; name: string; quantity: number; unitPriceCen
 type Attempt = { id: string; order_id: string; amount_cents: number; stripe_checkout_session_id: string | null; state: string }
 type CheckoutRequest = { token_hash: string; request_hash: string; order_id: string; attempt_id: string; expires_at: string }
 
-export function acceptingAsap(now = new Date()): boolean {
-  const fields = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', weekday: 'short', hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' }).formatToParts(now).map(p => [p.type, p.value]))
-  const seconds = Number(fields.hour) * 3600 + Number(fields.minute) * 60 + Number(fields.second)
-  return seconds <= 30 * 60 || seconds >= (fields.weekday === 'Sun' ? 11 : 10) * 3600
-}
-
-export async function testPayments(request: Request, env: TestEnv, injected?: Gateway, now = new Date()): Promise<Response> {
+export async function testPayments(request: Request, env: TestEnv, injected?: Gateway): Promise<Response> {
   if (!localEnabled(request, env)) return json({ error: 'Local payment testing is not enabled.' }, 503)
   const path = new URL(request.url).pathname
   if (path === '/api/test/readiness' && request.method === 'GET') {
     try {
       const settings = await env.DB.prepare('SELECT ordering_paused FROM restaurant_settings WHERE id = 1').first<{ ordering_paused: number }>()
       if (!settings) throw new Error('Missing settings')
-      return json({ testMode: true, stripeConfigured: stripeConfigured(env), kitchenConnected: await kitchenConnected(env.DB), orderingPaused: settings.ordering_paused === 1, acceptingAsap: acceptingAsap(now), prepMinutes: 30, scheduledEnabled: false })
+      return json({ testMode: true, stripeConfigured: stripeConfigured(env), kitchenConnected: await kitchenConnected(env.DB), orderingPaused: settings.ordering_paused === 1, acceptingAsap: true, prepMinutes: 30, scheduledEnabled: false })
     } catch { return json({ error: 'Local database is unavailable. Test checkout is blocked.' }, 503) }
   }
   if (path === '/api/test/order-status' && request.method === 'POST') {
@@ -115,7 +109,7 @@ export async function testPayments(request: Request, env: TestEnv, injected?: Ga
       if (!old || old.state !== 'pending') return json({ error: 'This payment is already being processed. Check your order status instead of paying again.' }, 409)
     }
     const settings = await env.DB.prepare('SELECT ordering_paused, order_cutoff_local_time FROM restaurant_settings WHERE id=1').first<{ ordering_paused: number; order_cutoff_local_time: string }>()
-    if (!settings || settings.ordering_paused !== 0 || settings.order_cutoff_local_time !== '00:30' || !acceptingAsap(now) || !await kitchenConnected(env.DB)) return json({ error: 'Test checkout is paused. Keep the kitchen dashboard signed in and connected, and check opening hours.' }, 503)
+    if (!settings || settings.ordering_paused !== 0 || !await kitchenConnected(env.DB)) return json({ error: 'Test checkout is paused. Keep the kitchen dashboard signed in and connected, and bring the kitchen online.' }, 503)
     if (!saved) {
       const orderId = crypto.randomUUID()
       const attemptId = crypto.randomUUID()

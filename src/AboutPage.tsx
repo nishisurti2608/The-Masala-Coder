@@ -1,4 +1,5 @@
 import { Icon } from './Icon'
+import { menuPhoto } from './menuPresentation'
 import './AboutPage.css'
 
 export function AboutPage({ onBrowse }: { onBrowse: () => void }) {
@@ -23,7 +24,7 @@ export function AboutPage({ onBrowse }: { onBrowse: () => void }) {
         </div>
       </div>
       <figure className="about-photo">
-        <img src="/images/paneer-royal.webp" alt="Paneer Royal Burger from the TMC pickup menu" fetchPriority="high" />
+        <img src={menuPhoto({ id: 'paneer-royal' })} alt="Paneer Royal Burger from the TMC pickup menu" fetchPriority="high" />
         <figcaption><span><i aria-hidden="true" /> FROM THE TMC PICKUP MENU</span><strong>Unit #3</strong></figcaption>
       </figure>
     </section>
@@ -32,7 +33,7 @@ export function AboutPage({ onBrowse }: { onBrowse: () => void }) {
       <p className="eyebrow">● OUR KITCHEN</p>
       <h2 id="our-kitchen-heading">Street Food, Full of Flavour</h2>
       <div className="about-kitchen-copy">
-        <p>There’s something for every kind of craving on the TMC menu. Explore snacks such as Dabeli and Samosa Chaat, choose from our paneer and veggie burgers, or discover Chinese favourites including Veg Fried Rice and Veg Noodles.</p>
+        <p>There’s something for every kind of craving on the TMC menu. Explore snacks such as Dabeli and Samosa Chaat, choose from our paneer and veggie burgers, or discover Chinese favourites including Veg Schezwan Rice and Veg Noodles.</p>
         <p>Our combos bring together dishes such as Pav Bhaji and Tava Pulao, Chole with Kulcha, and TMC Special Paneer with Naan. Browse by category, take a look at the menu, and plan your next visit to our Mississauga pickup counter.</p>
       </div>
       <div className="about-values">

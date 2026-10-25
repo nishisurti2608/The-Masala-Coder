@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { changePreviewQuantity, previewLineCents, previewSubtotalCents } from './previewCart'
+import { menuPhoto } from './menuPresentation'
 import { HomePage, PickupDetails } from './HomePage'
 import { AboutPage } from './AboutPage'
 import { CheckoutReview } from './CheckoutReview'
@@ -7,10 +8,11 @@ import { KitchenDashboard } from './KitchenDashboard'
 import { TrackOrderLookup } from './TrackOrderLookup'
 import { usePickupAvailability } from './usePickupAvailability'
 import { canStartPickup, kitchenClosed, pickupAvailabilityText } from './pickupOrderingState'
-import { PickupAvailability, KitchenClosedNotice } from './PickupAvailability'
+import { PickupOrderingNotice } from './PickupAvailability'
 import { PostPaymentPage } from './PostPaymentPage'
 import { TestPaymentStatus } from './TestPaymentStatus'
 import { Icon } from './Icon'
+import { StorefrontHeader } from './StorefrontHeader'
 import './App.css'
 
 type MenuItem = { id: string; name: string; category: string; price: number; image?: string }
@@ -45,9 +47,8 @@ const menuItems: MenuItem[] = [
 
   { id: 'manchurian', name: 'Veg Manchurian Dry', category: 'Chinese', price: 12.99 },
   { id: 'paneer-chilly', name: 'Paneer Chilly', category: 'Chinese', price: 14.99 },
-  { id: 'fried-rice', name: 'Veg Fried Rice', category: 'Chinese', price: 12.99 },
+  { id: 'fried-rice', name: 'Veg Schezwan Rice', category: 'Chinese', price: 12.99 },
   { id: 'veg-noodles', name: 'Veg Noodles', category: 'Chinese', price: 12.99 },
-  { id: 'chinese-bhel', name: 'Chinese Bhel', category: 'Chinese', price: 16.99 },
 
   { id: 'pav-bhaji-tava-pulao', name: 'Pav Bhaji and Tava Pulao', category: 'Combos', price: 12.99 },
   { id: 'chole-kulcha', name: 'Chole with Kulcha', category: 'Combos', price: 10.99 },
@@ -72,6 +73,8 @@ const menuItems: MenuItem[] = [
 const photoAlt: Record<string, string> = {
   'paneer-royal': 'Paneer burger', 'spicy-paneer-royal': 'Spicy paneer burger',
   'veggie-burger': 'Veggie burger', 'spicy-veggie-burger': 'Spicy veggie burger',
+  'veg-noodles': 'Hakka noodles',
+  'vada-pav-one': 'Vada pav', 'vada-pav-two': 'Vada pav — portion size as listed',
   'noodle-burger': 'Noodle burger', 'peri-peri-fries': 'Peri peri fries',
 }
 
@@ -134,24 +137,13 @@ function App() {
   return (
     <div className="site-shell" id="home">
       <a className="skip-link" href="#main-content">Skip to content</a>
-      <header className="site-header">
-        <div className="header-inner content-width">
-          <a className="brand" href="#home" onClick={() => setView('home')} aria-label="TMC home"><span className="brand-mark" aria-hidden="true">tmc.</span><strong>TMC</strong></a>
-          <span className="pickup-brand-badge"><span /> STORE PICKUP ONLY</span>
-          <nav className="main-nav" aria-label="Main navigation">
-            <a href="#home" aria-current={view === 'home' ? 'page' : undefined} onClick={() => setView('home')}>Home</a>
-            <a href="#menu" aria-current={view === 'menu' ? 'page' : undefined} onClick={() => browseMenu()}>Pickup Menu</a>
-            <a href="#about" aria-current={view === 'about' ? 'page' : undefined} onClick={() => setView('about')}>About Us</a><a href="#track" aria-current={view === 'track' ? 'page' : undefined}>Track order</a>
-            <a href="#visit" onClick={() => setView('home')}>Visit Us</a>
-          </nav>
+      <StorefrontHeader view={view} onHome={() => setView('home')} onMenu={() => browseMenu()} onAbout={() => setView('about')}>
           <button className="cart-button" type="button" onClick={() => cartDialog.current?.showModal()} aria-label={`Open preview cart, ${cartCount} items`}><Icon name="bag" /><span>${(cartTotalCents / 100).toFixed(2)}</span><b>{cartCount}</b></button>
           <a className="header-phone" href="tel:+16478768813" aria-label="Call TMC"><Icon name="phone" /></a>
-        </div>
-      </header>
-      <div className="pickup-strip"><div className="content-width"><span><Icon name="pin" /><b>Pickup Only</b><span className="strip-location"> · Mississauga (1725 Matheson Blvd #3)</span><strong>No Delivery Available</strong></span><PickupAvailability status={readiness} /></div></div>
+      </StorefrontHeader>
       <div className="preview-banner content-width" role="status"><strong>MENU PREVIEW</strong><span>Local testing only. Sandbox checkout uses test cards; no real orders or payments are taken.</span></div>
       <main id="main-content">
-      {isClosed && <KitchenClosedNotice />}
+      {!orderingEnabled && <PickupOrderingNotice status={readiness} />}
       {view === 'track' ? <TrackOrderLookup /> : view === 'about' ? <AboutPage onBrowse={() => browseMenu()} /> : view === 'home' ? <HomePage orderingEnabled={orderingEnabled} pickupLabel={pickupAvailabilityText(readiness)} items={menuItems} categories={categories} onBrowse={browseMenu} onAdd={addItem} /> : <>
       <section className="menu-section content-width" id="menu">
         <div className="section-heading">
@@ -168,8 +160,8 @@ function App() {
         {visibleItems.length ? <div className="menu-grid">
           {visibleItems.map((item) => (
             <article className="menu-card" key={item.id}>
-              <div className={`menu-photo ${item.image ? '' : 'menu-photo-placeholder'}`}>
-                {item.image ? <img src={item.image} alt={photoAlt[item.id] ?? item.name} /> : <span className="category-mark" aria-hidden="true">{item.category === 'Drinks' ? '◌' : item.category === 'Extras' ? '+' : item.category === 'Combos' ? '✦' : 'TMC'}</span>}
+              <div className={`menu-photo ${menuPhoto(item) ? '' : 'menu-photo-placeholder'}`}>
+                {menuPhoto(item) ? <img src={menuPhoto(item)} alt={photoAlt[item.id] ?? item.name} loading="lazy" /> : <span className="category-mark" aria-hidden="true">{item.category === 'Drinks' ? '◌' : item.category === 'Extras' ? '+' : item.category === 'Combos' ? '✦' : 'TMC'}</span>}
                 <span className="category-label">{item.category}</span>
               </div>
               <div className="menu-card-body">
@@ -199,7 +191,7 @@ function App() {
         if (event.target === event.currentTarget) closeCart()
       }}>
         <div className="cart-drawer">
-          {isClosed && <p className="quote-error" role="status">Kitchen is closed. Pickup orders are temporarily unavailable. Your cart is saved on this page.</p>}
+          {!orderingEnabled && <p className="quote-error" role="status">{isClosed ? 'Kitchen is closed.' : 'Pickup ordering temporarily unavailable. We’re checking the kitchen connection.'} Your cart is saved on this page.</p>}
           <div className="drawer-heading"><div><p className="eyebrow">PREVIEW ONLY</p><h2 id="cart-heading">Pickup cart</h2></div><button className="close-button" type="button" onClick={closeCart} aria-label="Close cart" autoFocus>×</button></div>
           {reviewOpen && cartCount > 0 ? <CheckoutReview readiness={readiness} cart={cart} onBack={() => setReviewOpen(false)} /> : cartCount === 0 ? <div className="empty-cart"><span aria-hidden="true">▣</span><p>Your cart is empty.</p><button className="add-button" type="button" onClick={closeCart}>Browse menu</button></div> : <>
             <div className="cart-lines">{menuItems.filter((item) => cart[item.id]).map((item) => (

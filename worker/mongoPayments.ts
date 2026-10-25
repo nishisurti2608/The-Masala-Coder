@@ -4,7 +4,7 @@ import { lookupTracking } from './mongoTracking.ts'
 import Stripe from 'stripe'
 import { mongoQuote } from './mongoMenu.ts'
 import type { Gateway } from './testPayments.ts'
-import { gateway, acceptingAsap } from './testPayments.ts'
+import { gateway } from './testPayments.ts'
 import type { MongoStore } from './mongoStore.ts'
 import { customerKey, fields } from './mongoStore.ts'
 import { validateContact } from '../src/checkoutContact.ts'
@@ -13,7 +13,7 @@ import type { TestEnv } from './testEnvironment.ts'
 
 type Quote = { lines: { id: string; name: string; quantity: number; unitPriceCents: number; lineTotalCents: number }[]; subtotalCents: number; taxCents: number; totalCents: number }
 
-export async function mongoPayments(request: Request, env: TestEnv, store: MongoStore, injected?: Gateway, now = new Date()): Promise<Response> {
+export async function mongoPayments(request: Request, env: TestEnv, store: MongoStore, injected?: Gateway): Promise<Response> {
   if (!localEnabled(request, env)) return json({ error: 'Local payment testing is not enabled.' }, 503)
   const path = new URL(request.url).pathname
   if (path === '/api/test/track-order' && request.method === 'POST') return lookupTracking(request,store)
@@ -21,7 +21,7 @@ export async function mongoPayments(request: Request, env: TestEnv, store: Mongo
     try {
       const settings = await store.collection('restaurant_settings').findOne({ _id: 1 })
       if (!settings) throw new Error('Missing settings')
-      return json({ testMode: true, stripeConfigured: stripeConfigured(env), kitchenConnected: await store.heartbeatConnected(), orderingPaused: settings.ordering_paused !== 0, prepMinutes: prepMinutes(settings), acceptingAsap: acceptingAsap(now), scheduledEnabled: false })
+      return json({ testMode: true, stripeConfigured: stripeConfigured(env), kitchenConnected: await store.heartbeatConnected(), orderingPaused: settings.ordering_paused !== 0, prepMinutes: prepMinutes(settings), acceptingAsap: true, scheduledEnabled: false })
     } catch { return json({ error: 'MongoDB is unavailable. Test checkout is blocked.' }, 503) }
   }
   if (path === '/api/test/order-status' && request.method === 'POST') {
@@ -117,7 +117,7 @@ export async function mongoPayments(request: Request, env: TestEnv, store: Mongo
     }
     const settings = await store.collection('restaurant_settings').findOne({ _id: 1 })
     if (settings?.ordering_paused === 1) return json({error:'Kitchen is closed. Pickup orders are temporarily unavailable.'},503)
-    if (!settings || settings.ordering_paused !== 0 || settings.order_cutoff_local_time !== '00:30' || !acceptingAsap(now) || !await store.heartbeatConnected()) return json({ error: 'Test checkout is paused. Keep the kitchen dashboard signed in and connected, and check opening hours.' }, 503)
+    if (!settings || settings.ordering_paused !== 0 || !await store.heartbeatConnected()) return json({ error: 'Test checkout is paused. Keep the kitchen dashboard signed in and connected, and bring the kitchen online.' }, 503)
     prepMinutes(settings)
     if (!saved) {
       const orderId = crypto.randomUUID()

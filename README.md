@@ -1,8 +1,8 @@
 # TMC Pickup Ordering
 
-Pickup-only ordering website for TMC, Mississauga. The Stitch-inspired homepage includes a food hero, featured menu items, quick-add side, category browsing, and pickup/location details. The full storefront preserves the supplied 43-item menu and prices in `src/App.tsx`, food photos, category filters, search, and a preview cart with quantity controls and a subtotal in Canadian dollars before tax. Visible branding remains **TMC** until the owner confirms the full name.
+Pickup ordering website for TMC, Mississauga. The homepage includes a food hero, featured menu items, quick-add side, category browsing, and pickup/location details. The storefront includes the owner's corrected 42-item menu and prices in `src/App.tsx`, photos for every item, category filters, search, and a preview cart with quantity controls and a subtotal in Canadian dollars before tax. The black header uses the supplied **TMC — The Masala Coder** logo, five navigation links and direct restaurant delivery links with provider logos.
 
-**Local sandbox checkout is implemented; real payments and public deployment remain disabled.** The cart has guest name/mobile/email validation and a server-calculated subtotal, 13% HST, and CAD total. Checking the total sends only menu IDs and quantities. Starting a sandbox payment saves synthetic guest details and a pending test checkout in MongoDB Atlas, then opens Stripe-hosted Checkout. Only a verified, independently checked Stripe test payment creates a paid kitchen ticket. Use made-up guest details and Stripe test cards only.
+**Local sandbox checkout is implemented; real payments remain disabled.** A separate [public client menu preview](https://tmc-menu-client-preview.boldlemon.chatgpt.site) has no checkout, kitchen API or database connection. The local app's cart has guest name/mobile/email validation and a server-calculated subtotal, 13% HST, and CAD total. Checking the total sends only menu IDs and quantities. Starting a sandbox payment saves synthetic guest details and a pending test checkout in MongoDB Atlas, then opens Stripe-hosted Checkout. Only a verified, independently checked Stripe test payment creates a paid kitchen ticket. Use made-up guest details and Stripe test cards only.
 
 The initial kitchen dashboard is at **http://127.0.0.1:5174/#kitchen**. It supports local sign-in, paid test tickets, New → Preparing → Ready → Picked up, sound/visual alerts, pausing test checkout, and searchable order history. **View all order history** includes picked-up orders and clearly labelled incomplete checkouts; open a record for customer contact details, saved items, HST/total, Toronto timestamps, status timeline and Stripe references. History is protected by the kitchen login and reads MongoDB Atlas; it is not a backup. Scheduling, customer additions, email, item-stock administration, production authentication review/recovery, and complete operational recovery remain unfinished. Home, Pickup Menu, About Us, Kitchen, and test order status use hash navigation and share the local app.
 
@@ -19,7 +19,11 @@ Kitchen tickets and history now show **Loyal customer** from the sixth distinct 
 - Cloudflare Workers with static assets for the API and website runtime.
 - MongoDB Atlas Free for sandbox application data, using the official Node.js driver.
 - Stripe-hosted Checkout and verified webhooks for local sandbox payments only.
-- Cloudflare Workers Free + MongoDB Atlas Free remain the selected tiers. No public deployment or paid plan is enabled.
+- Cloudflare Workers Free + MongoDB Atlas Free remain the selected tiers for the local ordering app; its APIs are not publicly deployed. The isolated static client preview is published through Sites. No paid plan is enabled.
+
+## Public client preview
+
+`client-menu-preview/` contains the sanitized static Site snapshot and its hosting manifest. Its separate Sites Git metadata is not included in this repository. From the app root, run `node scripts/build-client-preview.mjs` to refresh the preview HTML, CSS and images. Browser navigation, category filtering and search live in `client-menu-preview/dist/menu.js`. The Track Order view explains that tracking is unavailable in the public preview; delivery links open the owner's external restaurant listings. Publish preview updates through the Sites workflow, preserving the existing project ID and public audience. Never upload the main app's Worker artifacts or `.dev.vars`.
 
 ## Requirements source
 
@@ -49,7 +53,7 @@ curl --fail http://127.0.0.1:5174/api/health
 curl -i -X POST http://127.0.0.1:5174/api/checkout
 ```
 
-The health check must return HTTP 200 with `status: "ok"`; the production `/api/checkout` route must return HTTP 404. Sandbox checkout uses `/api/test/checkout` and is blocked unless loopback testing, sandbox credentials, kitchen presence, restaurant hours, menu pricing and local persistence are verified.
+The health check must return HTTP 200 with `status: "ok"`; the production `/api/checkout` route must return HTTP 404. Sandbox checkout uses `/api/test/checkout` and is blocked unless loopback testing, sandbox credentials, kitchen presence, manual online status, menu pricing and MongoDB persistence are verified.
 
 ## Server pricing and original D1 data
 
@@ -112,3 +116,5 @@ In the kitchen dashboard, **Pickup preparation time → Update pickup time** set
 For an individual ticket, use **This order: ready in (minutes) → Update this order** on its New/Preparing card. The time counts from when you save. Only that customer’s estimate changes; other tickets and the new-order default stay unchanged. Their live tracker updates automatically. The separate **Update all waiting orders** control is under Kitchen settings. Neither time control accepts an order or changes its payment amount.
 
 When the kitchen is offline, customers see **Kitchen is closed** on the website. Add-to-cart, quick-add, quantity increases, checkout review and payment are disabled, while menu browsing and already-paid tracking stay available. Availability refreshes automatically; server checkout blocks new orders immediately according to saved kitchen state. Unknown/unavailable status also disables ordering.
+
+Pickup availability is controlled by **Go offline / Go online** in Kitchen settings. Per the owner’s October 24, 2026 instruction, there is no automatic 12:30 a.m. cutoff or opening-hours checkout restriction. Keep the dashboard connected while taking orders; storage or kitchen connection failures still pause checkout safely. Customers see “temporarily unavailable” for connection problems and “Kitchen is closed” for a confirmed offline kitchen.

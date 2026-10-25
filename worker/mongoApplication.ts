@@ -8,14 +8,14 @@ import { json, localEnabled, sameOrigin } from './testEnvironment.ts'
 import type { TestEnv } from './testEnvironment.ts'
 import type { Gateway } from './testPayments.ts'
 
-export async function mongoRoutes(request: Request, env: TestEnv, store: MongoStore, gateway?: Gateway, now?: Date): Promise<Response> {
+export async function mongoRoutes(request: Request, env: TestEnv, store: MongoStore, gateway?: Gateway): Promise<Response> {
   const path = new URL(request.url).pathname
   if (!localEnabled(request, env)) return json({ error: 'Local MongoDB sandbox testing is not enabled.' }, 503)
   if (path.startsWith('/api/kitchen/')) {
     if (request.method !== 'GET' && !sameOrigin(request)) return json({ error: 'Use the local kitchen page.' }, 403)
     return mongoKitchen(request, store, env)
   }
-  if (path.startsWith('/api/test/') || path === '/api/stripe/webhook') return mongoPayments(request, env, store, gateway, now)
+  if (path.startsWith('/api/test/') || path === '/api/stripe/webhook') return mongoPayments(request, env, store, gateway)
   if (path === '/api/cart/quote') return mongoQuote(request, store)
   if (path === '/api/health' && request.method === 'GET') {
     await store.db.command({ ping: 1 })

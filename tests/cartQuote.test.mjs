@@ -9,12 +9,14 @@ import { readMenuSnapshot } from '../scripts/menu-snapshot.mjs'
 const schema = await readFile('migrations/0001_initial_schema.sql', 'utf8')
 const menu = await readFile('migrations/0002_menu_snapshot.sql', 'utf8')
 const nameCorrection = await readFile('migrations/0005_aloo_puff_name.sql', 'utf8')
+const menuCorrection = await readFile('migrations/0006_owner_menu_corrections.sql', 'utf8')
 function database(t) {
   const sqlite = new DatabaseSync(':memory:')
   t.after(() => sqlite.close())
   sqlite.exec(schema)
   sqlite.exec(menu)
   sqlite.exec(nameCorrection)
+  sqlite.exec(menuCorrection)
   return { sqlite, db: { prepare(sql) { return { bind(...values) { return { async all() { return { success: true, results: sqlite.prepare(sql).all(...values) } } } } } } } }
 }
 function request(items, extra = {}) {
@@ -24,10 +26,20 @@ const selection = [{ id: 'paneer-royal', quantity: 1 }, { id: 'peri-peri-fries',
 
 test('FR-010/012: migrated D1 menu exactly preserves all current menu IDs, names, categories, prices, and photos', async t => {
   const { sqlite } = database(t)
-  const rows = sqlite.prepare('SELECT m.id, m.name, m.base_price_cents, m.image_url, c.name AS category FROM menu_items m JOIN menu_categories c ON c.id=m.category_id ORDER BY m.sort_order').all()
+  const rows = sqlite.prepare('SELECT m.id, m.name, m.base_price_cents, m.image_url, c.name AS category FROM menu_items m JOIN menu_categories c ON c.id=m.category_id WHERE m.is_active = 1 ORDER BY m.sort_order').all()
   const items = await readMenuSnapshot()
-  assert.equal(rows.length, 43)
+  assert.equal(rows.length, 42)
   assert.deepEqual(rows.map(row => ({ id: row.id, name: row.name, category: row.category, price: row.base_price_cents, image: row.image_url })), items.map(item => ({ id: item.id, name: item.name, category: item.category, price: Math.round(item.price * 100), image: item.image ?? null })))
+})
+
+test('FR-012/013: Schezwan Rice keeps its ID and price; retired Chinese Bhel cannot be quoted', async t => {
+  const { sqlite, db } = database(t)
+  sqlite.exec(menuCorrection)
+  const rice = await (await quoteCart(request([{ id: 'fried-rice', quantity: 1 }]), db)).json()
+  assert.equal(rice.lines[0].name, 'Veg Schezwan Rice')
+  assert.equal(rice.subtotalCents, 1299)
+  assert.equal((await quoteCart(request([{ id: 'chinese-bhel', quantity: 1 }]), db)).status, 409)
+  assert.equal(sqlite.prepare("SELECT is_active FROM menu_items WHERE id = 'chinese-bhel'").get().is_active, 0)
 })
 
 test('FR-012: owner name correction is idempotent and server quotes Aloo Puff at the unchanged price', async t => {

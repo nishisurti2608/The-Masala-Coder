@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# The sanitized, static client preview is a source snapshot, not a Worker build.
+!client-menu-preview/dist/
+!client-menu-preview/dist/**
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

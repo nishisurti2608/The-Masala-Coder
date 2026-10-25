@@ -45,7 +45,7 @@ test('Real Atlas sandbox: atomic payment, retries, authenticated kitchen/history
     async retrieve(id) { return sessions.get(id) },
     async verify(raw,signature,secret) { return sdk.webhooks.constructEventAsync(raw,signature,secret,300,Stripe.createSubtleCryptoProvider()) },
   }
-  const api = async req => { try { return await mongoRoutes(req,env,store,gateway,new Date('2026-10-22T16:00:00Z')) } catch { return Response.json({error:'Storage unavailable'},{status:503}) } }
+  const api = async req => { try { return await mongoRoutes(req,env,store,gateway) } catch { return Response.json({error:'Storage unavailable'},{status:503}) } }
   const checkoutBody = () => ({token,contact,pickupType:'asap',items:[{id:'paneer-royal',quantity:1}]})
   const webhook = (session,options={}) => {
     const payload=JSON.stringify({id:options.id??'evt_atlas_verification',type:'checkout.session.completed',livemode:options.live??false,data:{object:{id:session.id}}})
@@ -71,6 +71,7 @@ test('Real Atlas sandbox: atomic payment, retries, authenticated kitchen/history
   assert.equal((await api(new Request(base+'/api/kitchen/prep-time',{method:'POST',headers:{Cookie:cookie,'Content-Type':'application/json',Origin:'https://other.example'},body:JSON.stringify({minutes:45,requestId:crypto.randomUUID()})}))).status,403)
   assert.equal((await api(request('/api/kitchen/prep-time',{minutes:45,requestId:crypto.randomUUID()},cookie))).status,200)
   assert.equal((await (await api(request('/api/test/readiness'))).json()).prepMinutes,45)
+  assert.equal((await (await api(request('/api/test/readiness'))).json()).acceptingAsap,true,'Manual online status overrides the historical 00:30 cutoff')
   const first=await api(request('/api/test/checkout',checkoutBody())); assert.equal(first.status,200)
   assert.equal((await api(request('/api/test/checkout',checkoutBody()))).status,200)
   assert.equal([...parameters.values()][0].success_url,`${base}/#payment/${token}`,'Paid customer returns directly to their tracker')

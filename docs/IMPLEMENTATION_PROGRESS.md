@@ -1,6 +1,52 @@
 # Implementation progress
 
+## Delivery-service logo icons
+
+Owner requested logo icons for the existing external delivery links. Add locally hosted DoorDash, Uber Eats and Skip assets from official provider pages, recording sources in public/images/delivery/README.md. Preserve provider colors/proportions and use a white icon tile for legibility in the black dropdown. Keep the visible service names and exact owner-supplied restaurant URLs. Images are decorative to avoid duplicate accessible names; explicit dimensions avoid layout shifts. The preview generator copies the three assets into the isolated static Site. No payment, database or delivery integration changes. Lint, build and all 59 tests pass, including header logo-path assertions. Inspected source assets and extracted the Uber Eats primary app icon from the official co-marketing reference sheet.
+
+## Header navigation and external delivery links — October 24, 2026
+
+Owner requested removal of the header pickup badge and the location/delivery/ASAP strip; navigation labels Home, Menu, About Us, Track Order, Visit Us; and an Order Delivery button. This explicitly extends FR-005 storefront presentation with external delivery referrals. It does not add restaurant delivery handling or third-party order aggregation to MVP scope. Shared StorefrontHeader renders both the local React app and public client preview. The accessible delivery disclosure links to the three exact restaurant listings supplied by the owner, opens links in separate tabs and does not submit orders or transmit app data. Removed search tracking parameters from supplied URLs.
+
+Public preview now renders the existing Home and About content with hash navigation. Track Order is an explicit preview-unavailable notice, with phone help and guidance to use the delivery service for delivery tracking. Existing local authenticated tracking and payment verification remain unchanged. Added a repeatable client-preview generator and tests for exact navigation, direct delivery URLs, removal of pickup strip/badge, public route sections, 42 menu cards and absence of checkout/kitchen APIs or credentials. Lint, build and all 59 tests pass. Local browser confirmed the delivery dropdown and Home/Menu/About/Track navigation.
+
+Published public Site version 2 successfully at https://tmc-menu-client-preview.boldlemon.chatgpt.site, source commit 33733510f3901b780b9af729b252556bcee1370a. Production deployment reported succeeded. The follow-up browser handoff timed out; local browser QA passed before publication. No audience, payment or database changes.
+
+## Missing photos and owner menu corrections — October 24, 2026
+
+Owner supplied ten missing photos and explicitly renamed Veg Fried Rice to Veg Schezwan Rice and removed Chinese Bhel (FR-010/012/013). Imported the matching original PNGs from Downloads/TMC_Photos as optimized square WebP assets for Aloo Puff, Amul Cheese Puff, single Dabeli, Chole Rice, Pop, chutney, extra cheese, garlic naan, kulcha and extra naan. Assigned the previously imported Schezwan Rice photo to the existing fried-rice ID. Every one of the 42 current menu items now has a photo; no prices or IDs changed. Updated About copy and removed Chinese Bhel from the storefront.
+
+Added D1 migration 0006 to rename rice and mark Chinese Bhel inactive while retaining its row for historical order references. Migration-to-Atlas validation now compares the active menu while retaining inactive historical records. Added an idempotent, sandbox-only MongoDB correction script with transaction preconditions and post-update quote checks. Applied it to the configured Atlas sandbox: rice quotes use the corrected name and Chinese Bhel returns 409. No order records or prices were modified.
+
+Validation: lint, production build and all 57 tests pass. Tests compare the 42-item active storefront with migrated storage, reject retired-item quotes, preserve rice ID/price, and verify all 49 photo assets and complete 42-item photo coverage. Inspected the ten optimized photos together against the supplied images. No deployment or live payment changes.
+
+## Uploaded logo and black storefront header — October 24, 2026
+
+Owner requested the supplied logo and a black header, consistent with SRS Section 3 TMC branding and palette. Trim surrounding black padding from the existing uploaded logo into a compact 360 × 210 WebP asset; preserve the mark and original file. Replace the text approximation with an accessible logo/home link. Use a black header, white navigation, gold active/hover/focus treatments and pickup/cart accents. Wrap navigation below the controls at narrower widths and adjust anchor scroll clearance. No ordering, menu, payment or account behavior changes.
+
+Validation: lint, build and all 56 tests pass. Desktop browser confirmed the logo decoded at 360 pixels and the header computed to pure black; active menu link and cart are visible. Narrow viewport automation timed out, including its reset request, so mobile visual verification remains unconfirmed. This presentation-only change adds no behavioral tests.
+
+## Square photo layout — October 24, 2026
+
+Owner requested layout adjustment for 1080 × 1080 source photos (FR-010/012 presentation). Use a responsive 1:1 aspect ratio for menu, featured, hero and About photos; remove fixed rectangular heights at desktop and mobile breakpoints. Keep images fully visible, remove featured hover zoom, and move top labels to the right so they do not cover the supplied logo. Photo files, menu data and pricing are unchanged. Browser measurements confirm equal width/height for menu, hero and featured frames. Lint, production build and all 55 existing tests pass; this CSS-only change adds no behavioral tests.
+
+## Owner photo archive — October 24, 2026
+
+Owner supplied Downloads/TMC_Photos.zip for the menu photo update (FR-010/012). Inspected all 39 images, excluded macOS metadata, and converted them to WebP at up to 1000 pixels without cropping. Original ZIP remains unchanged. Optimized assets total 3,844,046 bytes compared with approximately 407 MB of archive contents. Source-to-asset and item assignments are recorded in public/images/menu/manifest.json.
+
+Matched 31 existing menu entries, including separate Vada Pav portions; supplied photos override historical photo paths without changing menu literals, IDs, names, prices or database snapshots. Homepage samosa/featured images and About page now use supplied photos. Contain images against black backgrounds so full food portions remain visible.
+
+Preserved eight unassigned assets: Cheese Vada Pav, Chinese Combo, Coke, Diet Coke, Fanta, Cheese Butter Masala with Rice, logo and Schezwan Rice. They do not establish new items, drink options or prices; no exact existing entries match them. Other unmatched current items retain placeholders rather than a different dish or portion photo.
+
+Validation: lint, production build and all 55 tests pass. Tests verify all assets are WebP under 250 KB, all 31 assignments reference existing menu IDs without modifying item data, separate portions, legacy photo replacement and homepage/About render paths. All 39 files decode successfully. Browser confirmed the seven burger/fries cards use the supplied images without cropping; restored the complete 43-item menu. No database writes, checkout changes, deployment or release actions.
+
 ## Baseline and authorization
+
+### Menu presentation repair — October 24, 2026
+
+For the owner's request to fix issues and use uploaded menu images, link local presentation repairs to FR-010/012. Share the existing owner-supplied Vada Pav and Hakka Noodles photo mapping between menu and homepage. Preserve item IDs, names, prices and server snapshots. Handle absent featured, samosa and side items and newly supplied categories without crashing the homepage or inventing prices. Add regression coverage for changed/empty menus and photo asset paths. Updated menu-content images have not been attached to this conversation; transcribing further menu changes requires those source images.
+
+Validation: lint, production build and all 54 automated tests pass. Build logging was directed to /tmp to avoid the sandbox restriction on the default Wrangler log directory. No database writes, deployment or live payment changes.
 
 Use SRS v1.0 as the requirements baseline. The owner's continuation instruction authorizes small local implementation steps on the existing React/Vite, Worker, and D1 foundation. It confirms Cloudflare Free and visible TMC branding. Architecture v0.1 and the delivery/quality plan v0.1 remain drafts; this log does not approve their proposed details or authorize release.
 
@@ -200,3 +246,17 @@ Owner requested clear “Kitchen is closed” messaging and no website ordering 
 Validation: lint, build, all 49 tests and real Atlas integration passed. Tests cover offline/disconnected/hours states, malformed readiness, disabled homepage add controls, online re-enabling and server rejection without order/payment-session creation. No menu/prices, credentials, system configuration or release state changed. The existing kitchen offline setting was preserved.
 
 Browser confirmation with the kitchen's existing offline setting: homepage shows “Kitchen is closed” in the main banner/header/hero, all five featured/quick-add buttons are disabled, and all 43 menu add buttons are disabled. Menu browsing remains available. No availability setting was changed during this check.
+
+## Owner-supplied Hakka noodles and vada pav photos
+
+Owner provided hakka_noodels.avif and butter_vadapav.avif and explicitly requested their use on the menu (FR-010/012 menu presentation). Copy the original AVIF assets into public/images and display them on the existing Veg Noodles and both Vada Pav portion entries. Keep the complete menu item/name/price block and historical database snapshot intact; these are presentation-only photo mappings. Add descriptive alternative text and lazy loading to menu images. No database, ordering/payment, review/testimonial or deployment changes are part of this photo update.
+
+Validation: lint, build and all 49 existing tests pass. Confirmed byte-for-byte unchanged menu literals and unchanged copied image files. Browser decoded both AVIFs at 1000×600 and displayed the new photos on Veg Noodles and both Vada Pav entries; restored the complete 43-item menu after checking. No additional dependencies or database operations.
+
+## Manual-only availability and connection-failure messaging
+
+Owner approved manual Go offline as the only opening/closing control on October 24, 2026. Extends FR-033 as documented in MANUAL_PICKUP_CONTROLS.md. Remove hardcoded Toronto opening/cutoff enforcement from both MongoDB sandbox checkout/readiness and legacy D1 test routes; preserve manual pause, kitchen heartbeat, Stripe and storage guards. Update homepage and kitchen settings wording without changing published restaurant hours, menu or prices.
+
+Fix NFR-006/007 messaging: an expired heartbeat or unavailable MongoDB pauses checkout as temporarily unavailable instead of incorrectly claiming deliberate closure. Shared storefront/cart/checkout availability remains fail closed and retries automatically. Confirmed manual pause still says Kitchen is closed. No stale availability cache, local fallback, insecure TLS, firewall change or public release.
+
+Validation: lint, build and all 52 automated tests pass. Regression tests exercise actual checkout/readiness after 12:30 a.m., after 1 a.m., before opening, Sunday and both DST instants, plus manual-pause rejection and rendered connection-loss messaging. Added the manual-only readiness assertion to the isolated Atlas integration suite; real Atlas integration could not be rerun while address lookups time out. Initial running API reported MongoDB unverified; separate credential-free diagnostic output showed Atlas SRV/TXT DNS timeouts. A subsequent live readiness check recovered with kitchenConnected=true, orderingPaused=false, acceptingAsap=true and Stripe configured. Browser confirmed the customer connection notice during failure. The intermittent network/address-lookup cause remains unresolved; the wording fix does not claim to repair it. A direct MongoDB route unit test also checks historical-cutoff bypass, manual offline, disconnection and storage failure without requiring the external cluster.

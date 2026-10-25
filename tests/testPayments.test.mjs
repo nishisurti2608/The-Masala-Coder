@@ -3,13 +3,12 @@ import test from 'node:test'
 import { readFile } from 'node:fs/promises'
 import { DatabaseSync } from 'node:sqlite'
 import Stripe from 'stripe'
-import { testPayments, acceptingAsap } from '../worker/testPayments.ts'
+import { testPayments } from '../worker/testPayments.ts'
 import { kitchenApi } from '../worker/kitchen.ts'
 import { passwordHash } from '../worker/password.ts'
 
 const schema = await Promise.all(['0001_initial_schema.sql','0002_menu_snapshot.sql','0003_local_payment_test.sql','0004_kitchen_credentials.sql'].map(name => readFile(`migrations/${name}`, 'utf8')))
 const base = 'http://127.0.0.1:5174'
-const midday = new Date('2026-10-22T16:00:00Z')
 const token = 'a'.repeat(64)
 const contact = { name: 'Test Guest', mobile: '4165550100', email: 'guest@example.test' }
 const access = 'test5' // Synthetic five-character minimum; never a real account password.
@@ -53,7 +52,7 @@ async function fixture(t) {
     async retrieve(id) { retrieves++; if (!sessions.has(id)) throw new Error('No Stripe session'); return sessions.get(id) },
     async verify(raw, signature, secret) { return sdk.webhooks.constructEventAsync(raw, signature, secret, 300, Stripe.createSubtleCryptoProvider()) },
   }
-  const payment = request => testPayments(request, env, gateway, midday)
+  const payment = request => testPayments(request, env, gateway)
   const checkout = () => payment(req('/api/test/checkout', body()))
   async function webhook(session, options = {}) {
     const payload = JSON.stringify({ id: options.id ?? 'evt_fixture', object: 'event', type: 'checkout.session.completed', livemode: options.live ?? false, data: { object: { id: session.id } } })
@@ -181,11 +180,23 @@ test('Test environment rejects live keys, non-loopback access, mismatched idempo
   assert.equal(f.count('orders'),1)
 })
 
-test('FR-031/033: Toronto ASAP hours, Sunday opening, cutoff, and daylight-saving instants are deterministic',()=>{
-  for(const [iso,expected] of [
-    ['2026-10-22T04:30:00Z',true],['2026-10-22T04:30:01Z',false],['2026-10-22T13:59:59Z',false],['2026-10-22T14:00:00Z',true],
-    ['2026-10-25T14:59:59Z',false],['2026-10-25T15:00:00Z',true],['2026-11-01T05:30:00Z',false],['2026-11-01T06:30:00Z',false],
-  ]) assert.equal(acceptingAsap(new Date(iso)),expected,iso)
+test('Owner-approved manual availability: no midnight, opening-hours, Sunday or DST cutoff; manual pause still blocks checkout', async t => {
+  t.mock.timers.enable({apis:['Date']})
+  for(const iso of [
+    '2026-10-22T04:30:00Z','2026-10-22T04:30:01Z','2026-10-22T05:00:00Z','2026-10-22T13:59:59Z',
+    '2026-10-25T14:59:59Z','2026-11-01T05:30:00Z','2026-11-01T06:30:00Z',
+  ]) {
+    t.mock.timers.setTime(Date.parse(iso))
+    const f=await fixture(t);f.connect()
+    const readiness=await (await testPayments(req('/api/test/readiness'),f.env,f.gateway)).json()
+    assert.equal(readiness.acceptingAsap,true,iso)
+    assert.equal((await testPayments(req('/api/test/checkout',body()),f.env,f.gateway)).status,200,iso)
+  }
+  t.mock.timers.setTime(Date.parse('2026-10-22T04:45:00Z'))
+  const f=await fixture(t);f.connect()
+  f.sql.exec('UPDATE restaurant_settings SET ordering_paused=1 WHERE id=1')
+  assert.equal((await testPayments(req('/api/test/checkout',body()),f.env,f.gateway)).status,503)
+  assert.equal((await (await testPayments(req('/api/test/readiness'),f.env,f.gateway)).json()).orderingPaused,true)
 })
 
 
