@@ -1,5 +1,11 @@
+import type { ItemPreferences } from './menuChoices.ts'
+import { addConfiguredItem } from './menuAddons.ts'
+import type { AddonSelection } from './menuAddons.ts'
+import { MenuQuantity } from './MenuQuantity'
+import { ChoiceDialog, SuggestionsDialog } from './MenuSuggestions'
+import { allowsSwaminarayan, selectionKey, selectionParts, itemQuantity, upgradeSelection } from './menuChoices.ts'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { changePreviewQuantity, previewLineCents, previewSubtotalCents } from './previewCart'
+import { changePreviewQuantity, previewSubtotalCents } from './previewCart'
 import { menuPhoto } from './menuPresentation'
 import { HomePage, PickupDetails } from './HomePage'
 import { AboutPage } from './AboutPage'
@@ -13,11 +19,12 @@ import { PostPaymentPage } from './PostPaymentPage'
 import { TestPaymentStatus } from './TestPaymentStatus'
 import { Icon } from './Icon'
 import { StorefrontHeader } from './StorefrontHeader'
+import { CartLine } from './CartLine'
 import './App.css'
 
 type MenuItem = { id: string; name: string; category: string; price: number; image?: string }
 
-const categories = ['All items', 'Snacks', 'Burgers & fries', 'Chinese', 'Combos', 'Drinks', 'Extras']
+const categories = ['All items', 'Snacks', 'Burgers & fries', 'Indo Chinese', 'Combos', 'Drinks', 'Extras']
 
 // Prices and item names below are transcribed from the restaurant's supplied menu.
 const menuItems: MenuItem[] = [
@@ -45,10 +52,10 @@ const menuItems: MenuItem[] = [
   { id: 'peri-peri-fries', name: 'Peri Peri Fries', category: 'Burgers & fries', price: 6.49, image: '/images/peri-peri-fries.webp' },
   { id: 'fries', name: 'Fries', category: 'Burgers & fries' , price: 5.49 },
 
-  { id: 'manchurian', name: 'Veg Manchurian Dry', category: 'Chinese', price: 12.99 },
-  { id: 'paneer-chilly', name: 'Paneer Chilly', category: 'Chinese', price: 14.99 },
-  { id: 'fried-rice', name: 'Veg Schezwan Rice', category: 'Chinese', price: 12.99 },
-  { id: 'veg-noodles', name: 'Veg Noodles', category: 'Chinese', price: 12.99 },
+  { id: 'manchurian', name: 'Veg Manchurian Dry', category: 'Indo Chinese', price: 12.99 },
+  { id: 'paneer-chilly', name: 'Paneer Chilly', category: 'Indo Chinese', price: 14.99 },
+  { id: 'fried-rice', name: 'Veg Schezwan Rice', category: 'Indo Chinese', price: 12.99 },
+  { id: 'veg-noodles', name: 'Veg Noodles', category: 'Indo Chinese', price: 12.99 },
 
   { id: 'pav-bhaji-tava-pulao', name: 'Pav Bhaji and Tava Pulao', category: 'Combos', price: 12.99 },
   { id: 'chole-kulcha', name: 'Chole with Kulcha', category: 'Combos', price: 10.99 },
@@ -68,6 +75,8 @@ const menuItems: MenuItem[] = [
   { id: 'garlic-naan', name: 'Garlic Naan', category: 'Extras', price: 1.49 },
   { id: 'extra-naan', name: 'Extra Naan', category: 'Extras', price: 1.49 },
   { id: 'extra-kulcha', name: 'Extra Kulcha', category: 'Extras', price: 1.00 },
+  { id: 'garlic-chutney', name: 'Garlic Chutney', category: 'Extras', price: 1.49 },
+  { id: 'butter-bun', name: 'Butter Bun', category: 'Extras', price: 1.00 },
 ]
 
 const photoAlt: Record<string, string> = {
@@ -82,6 +91,8 @@ function App() {
   const [category, setCategory] = useState('All items')
   const [search, setSearch] = useState('')
   const [cart, setCart] = useState<Record<string, number>>({})
+  const [choiceRequest, setChoiceRequest] = useState<string | null>(null)
+  const [suggestion, setSuggestion] = useState<string | null>(null)
   const cartDialog = useRef<HTMLDialogElement>(null)
   const [reviewOpen, setReviewOpen] = useState(false)
   const [view, setView] = useState(() => window.location.hash === '#track' ? 'track' : window.location.hash === '#kitchen' ? 'kitchen' : window.location.hash.startsWith('#payment/') ? 'payment' : window.location.hash === '#about' ? 'about' : window.location.hash === '#menu' ? 'menu' : 'home')
@@ -124,7 +135,17 @@ function App() {
   const cartCount = Object.values(cart).reduce((sum, quantity) => sum + quantity, 0)
   const cartTotalCents = previewSubtotalCents(menuItems, cart)
 
-  const addItem = (id: string) => { if(orderingEnabled) setCart((current) => changePreviewQuantity(current, id, 1)) }
+  const addItem = (id: string, choice?: string, additions: AddonSelection[] = [], preferences?: ItemPreferences) => {
+    if (!orderingEnabled) return
+    if (preferences === undefined) { setSuggestion(null); setChoiceRequest(id); return }
+    const key = selectionKey(id, choice, preferences)
+    setCart(current => addConfiguredItem(current, id, choice, additions, preferences))
+    if (['vada-pav-one', 'dabeli-one', 'pav-bhaji', 'tava-pulao', 'pav-bhaji-tava-pulao'].includes(id)) setSuggestion(key)
+  }
+  const removeMenuItem = (id: string) => {
+    const key = Object.keys(cart).find(key => selectionParts(key).id === id)
+    if (key) setCart(current => changePreviewQuantity(current, key, -1))
+  }
   const removeItem = (id: string) => setCart((current) => changePreviewQuantity(current, id, -1))
   const closeCart = () => {
     cartDialog.current?.close()
@@ -138,17 +159,16 @@ function App() {
     <div className="site-shell" id="home">
       <a className="skip-link" href="#main-content">Skip to content</a>
       <StorefrontHeader view={view} onHome={() => setView('home')} onMenu={() => browseMenu()} onAbout={() => setView('about')}>
-          <button className="cart-button" type="button" onClick={() => cartDialog.current?.showModal()} aria-label={`Open preview cart, ${cartCount} items`}><Icon name="bag" /><span>${(cartTotalCents / 100).toFixed(2)}</span><b>{cartCount}</b></button>
+          <button className="cart-button" type="button" onClick={() => cartDialog.current?.showModal()} aria-label={`Open cart, ${cartCount} items`}><Icon name="bag" /><span>${(cartTotalCents / 100).toFixed(2)}</span><b>{cartCount}</b></button>
           <a className="header-phone" href="tel:+16478768813" aria-label="Call TMC"><Icon name="phone" /></a>
       </StorefrontHeader>
-      <div className="preview-banner content-width" role="status"><strong>MENU PREVIEW</strong><span>Local testing only. Sandbox checkout uses test cards; no real orders or payments are taken.</span></div>
       <main id="main-content">
       {!orderingEnabled && <PickupOrderingNotice status={readiness} />}
       {view === 'track' ? <TrackOrderLookup /> : view === 'about' ? <AboutPage onBrowse={() => browseMenu()} /> : view === 'home' ? <HomePage orderingEnabled={orderingEnabled} pickupLabel={pickupAvailabilityText(readiness)} items={menuItems} categories={categories} onBrowse={browseMenu} onAdd={addItem} /> : <>
       <section className="menu-section content-width" id="menu">
         <div className="section-heading">
           <div><p className="eyebrow">FROM OUR KITCHEN</p><h1>Pickup menu</h1></div>
-          <p className="menu-subtitle">Browse the menu, then add your picks to the preview cart.</p>
+          <p className="menu-subtitle">Browse the menu, then add your picks to your cart.</p>
         </div>
         <div className="menu-tools">
           <div className="category-tabs" role="group" aria-label="Filter menu by category">
@@ -166,8 +186,8 @@ function App() {
               </div>
               <div className="menu-card-body">
                 <div className="item-title-row"><h3>{item.name}</h3><strong>${item.price.toFixed(2)}</strong></div>
-                <p className="item-note">{item.category === 'Extras' ? 'Optional menu extra' : item.category === 'Combos' ? 'TMC combo' : item.category === 'Drinks' ? 'Add a drink to your pickup' : 'Prepared fresh for pickup'}</p>
-                <button className="add-button" type="button" disabled={!orderingEnabled} onClick={() => addItem(item.id)}><span>+</span> {isClosed ? 'Kitchen is closed' : 'Add to preview cart'}</button>
+                <>{allowsSwaminarayan(item.id) && <span className="swaminarayan-badge">Swaminarayan available</span>}</><p className="item-note">{item.category === 'Extras' ? 'Optional menu extra' : item.category === 'Combos' ? 'TMC combo' : item.category === 'Drinks' ? 'Add a drink to your pickup' : 'Prepared fresh for pickup'}</p>
+                <MenuQuantity name={item.name} quantity={itemQuantity(cart, item.id)} enabled={orderingEnabled} closed={isClosed} onAdd={() => addItem(item.id)} onRemove={() => removeMenuItem(item.id)} />
               </div>
             </article>
           ))}
@@ -187,26 +207,20 @@ function App() {
         <div className="footer-bottom"><span>© {new Date().getFullYear()} TMC. Pickup orders only at our Mississauga kitchen.</span><span>Sandbox testing · Live payments disabled</span></div>
       </footer>
 
+      {choiceRequest && <ChoiceDialog key={choiceRequest} item={menuItems.find(item => item.id === choiceRequest)!} items={menuItems} enabled={orderingEnabled} onClose={() => setChoiceRequest(null)} onConfirm={(choice, additions, preferences) => { const id = choiceRequest; setChoiceRequest(null); addItem(id, choice, additions, preferences) }} />}
+      {suggestion && <SuggestionsDialog key={suggestion} item={menuItems.find(item => item.id === selectionParts(suggestion).id)!} items={menuItems} enabled={orderingEnabled} onClose={() => setSuggestion(null)} onAdd={id => addItem(id)} onUpgrade={id => {
+        if (!orderingEnabled || !cart[suggestion]) return
+        setCart(current => upgradeSelection(current, suggestion, selectionKey(id, selectionParts(suggestion).choice, selectionParts(suggestion))))
+        setSuggestion(id === 'pav-bhaji-tava-pulao' ? selectionKey(id, selectionParts(suggestion).choice, selectionParts(suggestion)) : null)
+      }} />}
       <dialog ref={cartDialog} className="drawer-backdrop" aria-labelledby="cart-heading" onClose={() => setReviewOpen(false)} onClick={(event) => {
         if (event.target === event.currentTarget) closeCart()
       }}>
         <div className="cart-drawer">
           {!orderingEnabled && <p className="quote-error" role="status">{isClosed ? 'Kitchen is closed.' : 'Pickup ordering temporarily unavailable. We’re checking the kitchen connection.'} Your cart is saved on this page.</p>}
           <div className="drawer-heading"><div><p className="eyebrow">PREVIEW ONLY</p><h2 id="cart-heading">Pickup cart</h2></div><button className="close-button" type="button" onClick={closeCart} aria-label="Close cart" autoFocus>×</button></div>
-          {reviewOpen && cartCount > 0 ? <CheckoutReview readiness={readiness} cart={cart} onBack={() => setReviewOpen(false)} /> : cartCount === 0 ? <div className="empty-cart"><span aria-hidden="true">▣</span><p>Your cart is empty.</p><button className="add-button" type="button" onClick={closeCart}>Browse menu</button></div> : <>
-            <div className="cart-lines">{menuItems.filter((item) => cart[item.id]).map((item) => (
-              <div className="cart-line" key={item.id}>
-                <div className="cart-line-details">
-                  <span>{item.name}</span>
-                  <div className="quantity-controls" role="group" aria-label={`Quantity for ${item.name}`}>
-                    <button className="quantity-button" onClick={() => removeItem(item.id)} type="button" aria-label={`Remove one ${item.name}`}>−</button>
-                    <b aria-live="polite" aria-atomic="true"><span className="sr-only">Quantity: </span>{cart[item.id]}</b>
-                    <button className="quantity-button" disabled={!orderingEnabled} onClick={() => addItem(item.id)} type="button" aria-label={`Add one ${item.name}`}>+</button>
-                  </div>
-                </div>
-                <b>${(previewLineCents(item.price, cart[item.id]) / 100).toFixed(2)}</b>
-              </div>
-            ))}</div>
+          {reviewOpen && cartCount > 0 ? <CheckoutReview readiness={readiness} cart={cart} onBack={() => setReviewOpen(false)} /> : cartCount === 0 ? <div className="empty-cart"><Icon name="cart" /><p>Your cart is empty.</p><button className="add-button" type="button" onClick={closeCart}>Browse menu</button></div> : <>
+            <div className="cart-lines">{Object.entries(cart).map(([key, quantity]) => { const { id, choice, swaminarayan, instructions } = selectionParts(key); const item = menuItems.find(item => item.id === id)!; return <CartLine key={key} item={{ ...item, name: choice ? `${item.name} · ${choice}` : item.name }} instructions={instructions} swaminarayan={swaminarayan} quantity={quantity} orderingEnabled={orderingEnabled} onAdd={() => { if (!orderingEnabled) return; if (id === 'pop') addItem('pop'); else setCart(current => changePreviewQuantity(current, key, 1)) }} onRemove={() => removeItem(key)} /> })}</div>
             <div className="cart-total" aria-live="polite" aria-atomic="true"><span>Subtotal (CAD, before tax)</span><strong>${(cartTotalCents / 100).toFixed(2)}</strong></div>
             <div className="checkout-block"><strong>Local test checkout</strong><span>Review your details and total before starting a sandbox payment. Only a verified test payment creates a test kitchen ticket.</span></div>
             <button className="button-primary" style={{ marginTop: 12 }} type="button" disabled={!orderingEnabled} onClick={() => setReviewOpen(true)}>{isClosed ? 'Kitchen is closed' : 'Review pickup details'}</button>

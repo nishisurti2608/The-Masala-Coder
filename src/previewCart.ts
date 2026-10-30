@@ -1,3 +1,4 @@
+import { selectionParts } from './menuChoices.ts'
 // FR-010: preview menu selections only. The server must price any future checkout.
 export type PreviewCart = Record<string, number>
 
@@ -14,5 +15,8 @@ export function previewLineCents(price: number, quantity: number): number {
 }
 
 export function previewSubtotalCents(items: readonly { id: string; price: number }[], cart: PreviewCart): number {
-  return items.reduce((sum, item) => sum + previewLineCents(item.price, cart[item.id] ?? 0), 0)
+  return Object.entries(cart).reduce((sum, [key, quantity]) => {
+    const item = items.find(item => item.id === selectionParts(key).id)
+    return sum + (item ? previewLineCents(item.price, quantity) : 0)
+  }, 0)
 }

@@ -474,5 +474,25 @@
     "width": 1000,
     "height": 1000,
     "bytes": 105810
+  },
+  {
+    "source": "Garlic_Chutney.png",
+    "path": "/images/menu/garlic-chutney.webp",
+    "itemIds": [
+      "garlic-chutney"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 61338
+  },
+  {
+    "source": "Pau.png",
+    "path": "/images/menu/butter-bun.webp",
+    "itemIds": [
+      "butter-bun"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 60654
   }
 ]

@@ -1,3 +1,4 @@
+import { KitchenLineOptions } from './KitchenLineOptions'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import './KitchenDashboard.css'
 import { OrderPickupTime } from './OrderPickupTime'
@@ -11,7 +12,7 @@ import { KitchenOrderHistory } from './KitchenOrderHistory'
 import { KitchenAlarm, unacceptedOrderCount } from './kitchenAlarm'
 
 type Order = { is_loyal_customer: boolean; customer_paid_order_count: number; created_at: string; id: string; order_number: string; customer_name: string; total_cents: number; kitchen_status: 'new' | 'preparing' | 'ready'; requested_ready_at: string }
-type Line = { order_id: string; item_name_snapshot: string; quantity: number }
+type Line = { order_id: string; item_name_snapshot: string; quantity: number; selected_options_json: string }
 const nextStatus = { new: 'preparing', preparing: 'ready', ready: 'picked_up' } as const
 const nextLabel = { new: 'Accept order & start preparing', preparing: 'Mark ready', ready: 'Mark picked up' }
 
@@ -167,7 +168,7 @@ export function KitchenDashboard() {
           <div className="kitchen-order-heading"><strong>{order.order_number}</strong><span>{order.kitchen_status === 'new' ? 'New' : order.kitchen_status === 'preparing' ? 'Preparing' : 'Ready'}</span></div>
           <h2>{order.customer_name}</h2><p className="kitchen-created-time">Received {kitchenTime(order.created_at)}</p>{order.is_loyal_customer && <p className="kitchen-loyal-badge">Loyal customer · {order.customer_paid_order_count} paid orders</p>}<p className="kitchen-ready-time">ASAP · ready about {new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Toronto', hour: 'numeric', minute: '2-digit' }).format(new Date(order.requested_ready_at))}</p>
           {order.kitchen_status !== 'ready' && <OrderPickupTime id={order.id} readyAt={order.requested_ready_at} disabled={!!busy || !connected} onSave={saveOrderPickupTime} />}
-          <ul>{lines.filter(line => line.order_id === order.id).map((line, i) => <li key={i}><b>{line.quantity} ×</b> {line.item_name_snapshot}</li>)}</ul>
+          <ul>{lines.filter(line => line.order_id === order.id).map((line, i) => <li key={i}><b>{line.quantity} ×</b> {line.item_name_snapshot}<KitchenLineOptions json={line.selected_options_json} /></li>)}</ul>
           <div className="kitchen-order-total"><span>Paid total (CAD)</span><strong>${(order.total_cents / 100).toFixed(2)}</strong></div>
           <button type="button" className="button-primary" disabled={!!busy || !connected} onClick={() => void action('status', { id: order.id, status: nextStatus[order.kitchen_status] })}>{nextLabel[order.kitchen_status]}</button><button type="button" className="kitchen-secondary kitchen-details-button" onClick={() => { setDetailId(order.id); setView('history') }}>View full order details</button>
         </article>)}

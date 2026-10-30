@@ -1,3 +1,4 @@
+import { cartSelections } from './menuChoices'
 import { useEffect, useRef, useState } from 'react'
 import {canStartPickup,kitchenClosed} from './pickupOrderingState'
 import type {PickupReadiness} from './pickupOrderingState'
@@ -48,7 +49,7 @@ export function CheckoutReview({ cart, onBack, readiness }: { cart: PreviewCart;
       // Only item IDs and quantities leave the browser in this development step.
       const response = await fetch('/api/cart/quote', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', signal: controller.signal,
-        body: JSON.stringify({ items: Object.entries(cart).map(([id, quantity]) => ({ id, quantity })) }),
+        body: JSON.stringify({ items: cartSelections(cart) }),
       })
       const result: unknown = await response.json()
       if (!response.ok) {
@@ -80,7 +81,7 @@ export function CheckoutReview({ cart, onBack, readiness }: { cart: PreviewCart;
     try {
       const response = await fetch('/api/test/checkout', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, cache: 'no-store', signal: controller.signal,
-        body: JSON.stringify({ token: checkoutToken.current, contact, pickupType: 'asap', items: Object.entries(cart).map(([id, quantity]) => ({ id, quantity })) }),
+        body: JSON.stringify({ token: checkoutToken.current, contact, pickupType: 'asap', items: cartSelections(cart) }),
       })
       const result = await response.json()
       if (!response.ok) throw new Error(result.error ?? 'Test checkout is unavailable.')

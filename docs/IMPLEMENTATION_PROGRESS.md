@@ -1,5 +1,97 @@
 # Implementation progress
 
+## Owner-authorized Git push and public preview refresh — October 30, 2026
+
+Owner explicitly requested pushing the latest project to Git and updating the existing public link, superseding the earlier public-preview freeze for this release. FR-005/010/012 presentation and menu selection now use shared React storefront components in the isolated static preview, including all 44 approved menu items, current photos/category icons, hero rotation, optional extras, flavour/spice choices, Swaminarayan, preparation notes, quantity controls and explicit value upgrades. The generator reads the approved menu snapshot and packages only static browser assets; it does not package the main Worker build or local settings.
+
+FR-021/022/NFR-007 boundaries remain enforced: public selections/notes exist only in browser memory, with no API requests, checkout, payment, kitchen access or database connection. Public cart and tracking screens disclose the preview boundary. No production ordering release, account changes, paid hosting or live Stripe switch is included.
+
+Validation: all 78 unit/regression tests, lint and production build pass. New release tests compare every public item/price against the current catalog, verify referenced photos/icons exist, and reject server endpoints, credential patterns and network clients in the public artifact. Browser verified menu search, samosa without spice selection, Swaminarayan and preparation notes in the $3.49 cart. Desktop and 390px mobile layouts and hamburger navigation passed. Corrected server-rendered text separators for React hydration; fresh reload produced no new browser errors. Publication outcome is recorded after deployment.
+
+## Choose a flavour for every additional Pop
+
+Owner reported that increasing Pop quantity in the cart reused the first flavour. Routed the cart Pop plus control through the existing flavour dialog instead of incrementing that selected line directly (FR-010 options). Added a visible Add another flavour action; both actions respect kitchen readiness. Choosing the same flavour increases that line; choosing a different flavour creates its own line. Menu-level adds already use the same selector. Pricing and server validation are unchanged. Public preview remains frozen.
+
+## Standard puff/samosa preparation, Swaminarayan and kitchen instructions
+
+Owner clarified that puff and samosa items must not have spice options, requested highlighted Swaminarayan options for samosa/Dabeli, and special instructions visible to kitchen staff. These refine FR-010/012 options and FR-040/042 kitchen presentation. Removed spice selection for all four puff SKUs and the three samosa dishes. Swaminarayan is a free optional preparation flag on samosa/Dabeli SKUs, highlighted in the menu, item dialog, cart, paid kitchen card and order history. No ingredient or allergen promises were inferred.
+
+Every item's configuration dialog now supports optional instructions up to 300 characters, applying to that main item. Dietary flags and notes are encoded safely into distinct cart selections, included in server-validated quote/checkout identity, saved before payment and copied to kitchen-visible lines only after verified payment. Server rejects unsupported dietary flags, forbidden spice options, invalid/control-character/oversized notes and duplicate normalized selections. Plain text is escaped when displayed. Instructions remain out of Stripe product names; kitchen and history display them prominently. Pair/combo upgrades retain both dietary choice and notes. Prices and past orders unchanged; public Site remains frozen.
+
+Validation: 75 unit/regression tests, lint and production build pass, plus the isolated real Atlas integration test proving instructions persist through verified payment. Added dietary eligibility, no-spice rendering/server rejection, delimiter-safe cart roundtrip, upgrade retention, text bounds, safe kitchen rendering and paid-snapshot tests. Browser verified samosa has no spice selector, Swaminarayan is highlighted, and a preparation note plus dietary badge appear in cart at the unchanged $3.49 price. No browser payment submitted or publication performed.
+
+## Screenshot-style optional groups before adding food
+
+Owner supplied the missing customization screenshot as the reference for the preceding menu-options request. Following FR-010/012 and the owner's explicit confirmation to retain existing prices, added grouped optional selections in the item dialog: Extra (Amul Cheese, existing Extra Cheese SKU $1.99), Preparation Addition (Butter Bun $1.00), Garlic Chutney $1.49 for Pav Bhaji/Pulao, and Recommended Beverages (up to three distinct choices, including all Pop flavours). Screenshot prices do not override the previously confirmed catalog. Each food extra group permits one selection. Nothing optional is preselected.
+
+The button displays the combined pre-tax total and adds the main item plus selected separately priced extras/drinks in one cart update. Food extras inherit the chosen spice; Pop retains its selected flavour. These remain ordinary catalog lines, priced by the existing authoritative server, and recommendations do not impose a per-order beverage cap. The existing value-upgrade flow remains available afterward. Public preview remains frozen; no storage, pricing, deployment or Git push changes in this step.
+
+Validation: all 71 tests, lint and build pass. Added group-limit, exact-cent combined-cart and rendered default-state/price regression tests. Local browser confirmed three beverage selections disable remaining unchecked choices, the displayed $18.44 combined amount, and seven items added together while the menu displays its quantity.
+
+## Local cart quantities, choices and value suggestions
+
+Owner requested Garlic Chutney at $1.49, a new empty-cart icon, Add to cart wording, quantities directly on menu cards, two-piece value offers, a Pav Bhaji/Pulao combo suggestion with drinks/chutney, Pop flavours and spice choices. Owner confirmed existing bundle prices and spice choices for all food items. These implement FR-010/012 item options and combos while preserving FR-013/014 availability and FR-021/022/NFR-007 server-authoritative pricing/payment boundaries.
+
+Garlic Chutney is $1.49 in the UI and the configured Atlas sandbox, verified by a server quote; D1 migration 0009 is prepared. Menu quantity controls combine variant counts and permit removal while offline. Adding food asks for Mild, Spicy or Extra Indian Spicy; Pop asks for Diet Coke, Fanta or Coke Classic. Different choices remain separate cart lines and carry through quotes, pending attempts, Stripe test descriptions and verified kitchen tickets. Server allowlists choices, rejects invalid flavours and repeated item/choice combinations, and derives all prices from storage. Existing legacy food selections without spice remain compatible; the current UI always asks. Pop requires a flavour.
+
+After adding one Dabeli/Vada Pav, an explicit upgrade replaces just that single with the $6.99 two-piece SKU: +$3.00, saving $0.99 over two singles. Pav Bhaji offers the $12.99 combo: +$5.50, saving $2.49 over separate Pav Bhaji/Pulao. Spice is retained on upgrades. Chutney and Pop/Thums Up/Chai/Water are individually priced add-ons. Upgrading the meal keeps add-on suggestions available. No bundle discount is invented and no selection upgrades automatically. Public Site remains frozen; no deployment or Git push.
+
+Validation: 68 unit/regression tests pass, plus the real Atlas sandbox integration test with spice options preserved after verified payment. Lint and production build pass. Desktop browser verified spice selection, the $6.99 pair upgrade and in-menu count, meal upgrade with retained add-on choices, three Pop flavours and the new empty-cart icon. Mobile cart inspection confirmed photos, Fanta, saved spice labels and a $21.47 subtotal. Test cart cleared; no browser checkout/payment submitted.
+
+## Owner Extras additions with supplied photos
+
+Added Garlic Chutney ($2.00) and Butter Bun ($1.00) under Extras, as explicitly requested (FR-010/012). Optimized the two owner-supplied square PNGs to WebP and mapped their photos for menu/cart display. Added repeatable D1 migration 0008 and a guarded, transaction-based Atlas sandbox insertion script. Existing menu prices and historical orders are preserved; the public preview remains frozen at its existing 42-item snapshot.
+
+Validation: all 62 tests, lint and build pass. Added server-quote coverage for both prices, quantities, tax and rejection of forged browser prices; photo coverage now checks all 44 menu items. Applied the two additions to the configured Atlas sandbox and verified a $3.00 subtotal / $3.39 taxed quote; inspected both supplied photos in the local Extras menu. D1 migration 0008 is prepared, not applied.
+
+## Pickup detail underlines removed
+
+Owner requested removing the green underlines below the three homepage pickup details. Removed their bottom borders while retaining bold text, icons and transparent backgrounds (FR-005 presentation). Local only; public preview remains frozen.
+
+## Remaining owner category SVGs and smaller burger icon
+
+Mapped chinese.svg, combo.svg, Drinks.svg and Extras.svg from the owner ZIP to their corresponding categories (FR-010 presentation). Removed their standalone dark background images, cropped excess space and matched existing transparent icon tiles. Reduced only the burger artwork to 60×46px, retaining consistent tile spacing. All current category icons are owner-supplied; removed obsolete Flaticon attribution. Updated homepage path coverage for all six SVGs. Local only; public preview remains frozen.
+
+## Owner-supplied Burgers & fries SVG
+
+Used burger_fries.svg for the Burgers & fries category (FR-010 presentation), removing the separate background image and cropping the viewBox to its existing artwork bounds. Matches the transparent, larger 72×56px Snacks icon styling. Updated asset source metadata and homepage asset regression assertion. Local only; public preview remains frozen.
+
+## Transparent larger Snacks SVG
+
+Owner supplied Pop.svg, whose artwork depicts snacks. Removed its standalone full-canvas raster background, tightened the SVG viewBox to the food artwork and displayed it at 72×56px in a transparent 80×64px tile. This local FR-010 presentation refinement preserves the other category icons and public preview freeze. Updated the existing asset-path assertion.
+
+## Owner-supplied Snacks icon
+
+Replaced the local Snacks category asset with the owner-supplied Indian_snacks.png, preserving its original artwork and the existing category link (FR-010 presentation). Updated icon source records and attribution for the remaining Flaticon assets. Public preview remains frozen.
+
+## Local hero sizing and emphasis
+
+Owner requested the homepage Browse Pickup Menu CTA in #afbd76, more prominent pickup details without white tiles, a shorter hero slider, and removal of its pause button. This refines FR-005/010 storefront presentation. Scoped the CTA colour to the hero, increased detail text/icon emphasis with green underline accents and transparent backgrounds, and capped photo display height at 300px desktop / 260px mobile while containing the complete square photos. Automatic rotation retains hover/focus, reduced-motion and background-tab guards; manual previous/next controls remain. Updated the homepage regression assertion for the removed pause button. Public preview remains frozen. Validation: lint, build and all 61 tests pass. Visually inspected desktop and 390px mobile layouts.
+
+## Public preview frozen; local photo background correction
+
+Owner explicitly instructed that the client review is complete and no further changes may be made to the public link. All subsequent work is local-only unless the owner explicitly authorizes publication again. Do not run Sites publishing or alter public access in response to routine website edits.
+
+Owner requested removing #afbd76 behind the hero photos and restoring the previous black photo background. Updated only the local app CSS, with white descriptive text and gold active controls for contrast; retain the slider, cart actions, mobile menu and samosa description. Do not regenerate or publish the static client preview for this correction.
+
+## Local homepage refinements and approved guest review
+
+Owner requested automatic hero rotation, an oval #afbd76 photo badge, mobile controls in logo/pickup/delivery/cart/menu order, removal of delivery arrows and Add a Side, Indo Chinese category naming, Flaticon category icons, testimonials and cart photos. These changes support FR-005/010/012/014 presentation and item selection. The public preview remains frozen; its assets were not regenerated or published for this work.
+
+Slider advances every five seconds, with pause/play, hover/focus pause and reduced-motion/background-tab guards. Cart photos use the existing menu-photo mapping and retain readiness checks and integer-cent totals. Locally hosted category icons include author attribution and source records. Kinnari’s supplied review is explicitly approved by the owner; the other two cards remain clearly labelled review placeholders. Prepared migration 0007 changes only the stored category label; it has not been applied to a database.
+
+Validation: all 61 tests pass; lint and production build pass. Added rotation/cleanup and cart-photo tests, and updated migration and homepage assertions. Browser inspected desktop and 390px mobile layouts, observed automatic Samosa-to-Vada Pav advancement, verified hamburger links and cart photo/subtotal, then cleared the test cart. No checkout, payment, order, public deployment or Git push performed.
+
+## Mobile navigation, street-food slider and review cart
+
+Owner requested removal of the menu-preview banner and hero disclaimer, a mobile hamburger menu, #afbd76 hero background, a Samosa/Vada Pav/Pav Bhaji slider with photo-to-cart actions, the supplied samosa description, and removal of Browse Categories. These presentation and selection changes implement FR-010 and preserve FR-014, FR-021/022 and NFR-007. The owner's explicit color request applies to the hero panel. Retain the original supplied food photos and prices. Normalize the supplied chutney ingredient spelling to “tamarind and dates.”
+
+The shared header exposes a mobile menu toggle with expanded state and navigation controls. The hero has manual previous/next and individually labelled slide buttons, descriptive text and clickable food photos. Main app photo buttons use the existing server-readiness guard. The isolated public Site has a browser-only review cart using the same integer-cent quantity/subtotal helpers; it does not call an API, start checkout, take payment or create a kitchen order. Its cart dialog states this boundary. Removed the public preview banner and redundant hero fine print while keeping checkout availability explicit in the cart and tracking screens.
+
+Validation: lint, build and all 59 tests pass. Updated regression assertions cover removed banner/CTA text, three slide item IDs, initial mobile-menu state and all disabled hero/featured buttons when main-app ordering is closed. Mobile browser confirmed hamburger expansion/collapse, Samosa → Vada Pav → Pav Bhaji switching, all three photo additions, $14.97 subtotal and quantity increase to $18.96. No payment, storage, order status or deployment-audience changes.
+
+Published Site version 4 successfully, source commit b36370251d792877e4c4ee347eab2fe44b3a869d. Live browser confirmed the new green hero slider and absence of the homepage preview banner; the public cart starts empty. Desktop and mobile layouts were visually inspected.
+
 ## Delivery-service logo icons
 
 Owner requested logo icons for the existing external delivery links. Add locally hosted DoorDash, Uber Eats and Skip assets from official provider pages, recording sources in public/images/delivery/README.md. Preserve provider colors/proportions and use a white icon tile for legibility in the black dropdown. Keep the visible service names and exact owner-supplied restaurant URLs. Images are decorative to avoid duplicate accessible names; explicit dimensions avoid layout shifts. The preview generator copies the three assets into the isolated static Site. No payment, database or delivery integration changes. Lint, build and all 59 tests pass, including header logo-path assertions. Inspected source assets and extracted the Uber Eats primary app icon from the official co-marketing reference sheet.

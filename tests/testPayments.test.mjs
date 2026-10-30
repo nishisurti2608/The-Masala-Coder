@@ -303,3 +303,34 @@ test('Owner loyalty rule: badge begins with sixth distinct verified paid order, 
   assert.equal(history.orders.find(order => order.id === id).is_loyal_customer, true)
   assert.equal(history.orders.find(order => order.id === 'ignored-other-email').is_loyal_customer, false)
 })
+
+test('FR-010/021: flavours and spice are saved before payment and preserved on verified kitchen tickets', async t => {
+  const f = await fixture(t); f.connect()
+  const payload = { ...body(), items: [{ id: 'pop', choice: 'Diet Coke', quantity: 1 }, { id: 'pop', choice: 'Fanta', quantity: 1 }, { id: 'pav-bhaji', choice: 'Spicy', quantity: 1 }] }
+  assert.equal((await f.payment(req('/api/test/checkout', payload))).status, 200)
+  const options = table => f.sql.prepare(`SELECT selected_options_json FROM ${table} ORDER BY selected_options_json`).all().map(line => JSON.parse(line.selected_options_json))
+  assert.deepEqual(options('payment_attempt_lines'), [['Diet Coke'], ['Fanta'], ['Spicy']])
+  assert.equal(f.sql.prepare('SELECT COUNT(*) AS n FROM order_lines').get().n, 0)
+  const session = [...f.sessions.values()][0]; session.status = 'complete'; session.payment_status = 'paid'
+  assert.equal((await f.webhook(session)).status, 200)
+  assert.deepEqual(options('order_lines'), [['Diet Coke'], ['Fanta'], ['Spicy']])
+  const changed = { ...payload, items: payload.items.map((line, i) => i === 0 ? { ...line, choice: 'Coke Classic' } : line) }
+  assert.equal((await f.payment(req('/api/test/checkout', changed))).status, 409)
+})
+
+test('FR-010/021: kitchen instructions and Swaminarayan are persisted before payment and appear only on verified tickets', async t => {
+  const f = await fixture(t); f.connect()
+  const payload = { ...body(), items: [{ id: 'samosa-two', swaminarayan: true, instructions: 'Pack separately <please>', quantity: 1 }] }
+  assert.equal((await f.payment(req('/api/test/checkout', payload))).status, 200)
+  const expected = ['Swaminarayan', 'Special instructions: Pack separately <please>']
+  assert.deepEqual(JSON.parse(f.sql.prepare('SELECT selected_options_json FROM payment_attempt_lines').get().selected_options_json), expected)
+  const productNames = [...f.requests.values()][0].line_items.map(line => line.price_data.product_data.name)
+  assert.ok(productNames.some(name => name.includes('Swaminarayan')))
+  assert.ok(productNames.every(name => !name.includes('Pack separately')))
+  assert.equal(f.sql.prepare('SELECT COUNT(*) AS n FROM order_lines').get().n, 0)
+  const changed = { ...payload, items: [{ ...payload.items[0], instructions: 'Different note' }] }
+  assert.equal((await f.payment(req('/api/test/checkout', changed))).status, 409)
+  const session = [...f.sessions.values()][0]; session.status = 'complete'; session.payment_status = 'paid'
+  assert.equal((await f.webhook(session)).status, 200)
+  assert.deepEqual(JSON.parse(f.sql.prepare('SELECT selected_options_json FROM order_lines').get().selected_options_json), expected)
+})

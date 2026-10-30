@@ -1,6 +1,7 @@
+import { itemChoices, allowsSwaminarayan, selectionKey, selectionLabels } from '../src/menuChoices.ts'
 // FR-010/012/013, NFR-007: price only from D1. This endpoint never creates an order.
 // Owner decision: 13% HST added to every menu item, rounded once on the subtotal.
-type Selection = { id: string; quantity: number }
+type Selection = { id: string; quantity: number; choice?: string; swaminarayan?: boolean; instructions?: string }
 export type MenuRow = { id: string; name: string; base_price_cents: number; is_out_of_stock: number }
 const MAX_BODY_BYTES = 8192
 
@@ -43,11 +44,19 @@ export async function quoteCart(request: Request, db: D1Database | ((ids: string
   const seen = new Set<string>()
   for (const item of body.items) {
     if (!item || typeof item !== 'object' || typeof item.id !== 'string' || !/^[a-z0-9-]{1,80}$/.test(item.id) ||
-      !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 99 || seen.has(item.id)) {
-      return json({ error: 'Each cart item needs a unique menu ID and a quantity from 1 to 99.' }, 400)
+      !Number.isInteger(item.quantity) || item.quantity < 1 || item.quantity > 99 || (item.id === 'pop' && item.choice === undefined) || (item.choice !== undefined && (typeof item.choice !== 'string' || !itemChoices(item.id).includes(item.choice)))) {
+      return json({ error: 'Choose a valid item/option combination and a quantity from 1 to 99; duplicate combinations are not allowed.' }, 400)
     }
-    seen.add(item.id)
-    selections.push({ id: item.id, quantity: item.quantity })
+    if ((item.swaminarayan !== undefined && typeof item.swaminarayan !== 'boolean') ||
+      (item.swaminarayan === true && !allowsSwaminarayan(item.id)) ||
+      (item.instructions !== undefined && (typeof item.instructions !== 'string' || item.instructions.length > 300 || [...item.instructions].some(character => { const code = character.charCodeAt(0); return (code < 32 && ![9, 10, 13].includes(code)) || code === 127 })))) {
+      return json({ error: 'Check the preparation option and keep special instructions to 300 characters.' }, 400)
+    }
+    const selection = { id: item.id, quantity: item.quantity, ...(item.choice ? { choice: item.choice } : {}), ...(item.swaminarayan ? { swaminarayan: true } : {}), ...(item.instructions?.trim() ? { instructions: item.instructions.trim() } : {}) }
+    const key = selectionKey(selection.id, selection.choice, selection)
+    if (seen.has(key)) return json({ error: 'Duplicate item selections are not allowed.' }, 400)
+    seen.add(key)
+    selections.push(selection)
   }
   try {
     const placeholders = selections.map(() => '?').join(',')
@@ -68,7 +77,7 @@ export async function quoteCart(request: Request, db: D1Database | ((ids: string
       if (!Number.isSafeInteger(row.base_price_cents) || row.base_price_cents < 0 || !row.name) throw new Error('Invalid menu price')
       const lineTotalCents = row.base_price_cents * item.quantity
       if (!Number.isSafeInteger(lineTotalCents)) throw new Error('Invalid line total')
-      return { id: row.id, name: row.name, quantity: item.quantity, unitPriceCents: row.base_price_cents, lineTotalCents }
+      return { id: row.id, name: row.name, selectedOptions: selectionLabels(item), quantity: item.quantity, unitPriceCents: row.base_price_cents, lineTotalCents }
     })
     const subtotalCents = lines.reduce((total, line) => total + line.lineTotalCents, 0)
     // Integer arithmetic: positive CAD half-cents round up, once per cart.

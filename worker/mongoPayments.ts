@@ -11,7 +11,7 @@ import { validateContact } from '../src/checkoutContact.ts'
 import { boundedJson, hash, json, localEnabled, sameOrigin, stripeConfigured } from './testEnvironment.ts'
 import type { TestEnv } from './testEnvironment.ts'
 
-type Quote = { lines: { id: string; name: string; quantity: number; unitPriceCents: number; lineTotalCents: number }[]; subtotalCents: number; taxCents: number; totalCents: number }
+type Quote = { lines: { id: string; name: string; selectedOptions: string[]; quantity: number; unitPriceCents: number; lineTotalCents: number }[]; subtotalCents: number; taxCents: number; totalCents: number }
 
 export async function mongoPayments(request: Request, env: TestEnv, store: MongoStore, injected?: Gateway): Promise<Response> {
   if (!localEnabled(request, env)) return json({ error: 'Local payment testing is not enabled.' }, 503)
@@ -105,10 +105,10 @@ export async function mongoPayments(request: Request, env: TestEnv, store: Mongo
     const checked = await mongoQuote(new Request(request.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: body.items }) }), store)
     if (!checked.ok) return checked
     const quote = await checked.json<Quote>()
-    quote.lines.sort((a, b) => a.id.localeCompare(b.id))
+    quote.lines.sort((a, b) => `${a.id}:${JSON.stringify(a.selectedOptions)}`.localeCompare(`${b.id}:${JSON.stringify(b.selectedOptions)}`))
     if (quote.totalCents < 50) return json({ error: 'Test checkout total is too small.' }, 400)
     const tokenHash = await hash(body.token)
-    const requestHash = await hash(JSON.stringify({ details, lines: quote.lines.slice().sort((a, b) => a.id.localeCompare(b.id)), total: quote.totalCents }))
+    const requestHash = await hash(JSON.stringify({ details, lines: quote.lines.slice().sort((a, b) => `${a.id}:${JSON.stringify(a.selectedOptions)}`.localeCompare(`${b.id}:${JSON.stringify(b.selectedOptions)}`)), total: quote.totalCents }))
     let saved = await store.collection('test_checkout_requests').findOne({ _id: tokenHash })
     if (saved && (saved.request_hash !== requestHash || Date.parse(saved.expires_at) <= Date.now())) return json({ error: 'This checkout has changed or expired. Start again from the cart.' }, 409)
     if (saved) {
@@ -132,7 +132,7 @@ export async function mongoPayments(request: Request, env: TestEnv, store: Mongo
           await store.collection('test_checkout_requests').insertOne({ _id: tokenHash, token_hash: tokenHash, request_hash: requestHash, order_id: orderId, attempt_id: attemptId, expires_at: expires }, { session: tx })
           for (const line of quote.lines) {
             const id = crypto.randomUUID()
-            await store.collection('payment_attempt_lines').insertOne({ _id: id, id, payment_attempt_id: attemptId, menu_item_id: line.id, item_name_snapshot: line.name, selected_options_json: '[]', quantity: line.quantity, unit_price_cents: line.unitPriceCents, line_total_cents: line.lineTotalCents }, { session: tx })
+            await store.collection('payment_attempt_lines').insertOne({ _id: id, id, payment_attempt_id: attemptId, menu_item_id: line.id, item_name_snapshot: line.name, selected_options_json: JSON.stringify(line.selectedOptions), quantity: line.quantity, unit_price_cents: line.unitPriceCents, line_total_cents: line.lineTotalCents }, { session: tx })
           }
         })
       } catch {
@@ -150,7 +150,7 @@ export async function mongoPayments(request: Request, env: TestEnv, store: Mongo
       expires_at: Math.floor(Date.parse(saved.expires_at) / 1000) - 25200,
       metadata: { order_id: saved.order_id, attempt_id: saved.attempt_id },
       line_items: [
-        ...quote.lines.map(line => ({ quantity: line.quantity, price_data: { currency: 'cad', unit_amount: line.unitPriceCents, product_data: { name: line.name } } })),
+        ...quote.lines.map(line => ({ quantity: line.quantity, price_data: { currency: 'cad', unit_amount: line.unitPriceCents, product_data: { name: [line.name, ...line.selectedOptions.filter(option => !option.startsWith('Special instructions: '))].join(' · ') } } })),
         { quantity: 1, price_data: { currency: 'cad', unit_amount: quote.taxCents, product_data: { name: 'Ontario HST (13%)' } } },
       ],
     }, saved.attempt_id)

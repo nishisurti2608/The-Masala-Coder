@@ -46,7 +46,7 @@ test('Real Atlas sandbox: atomic payment, retries, authenticated kitchen/history
     async verify(raw,signature,secret) { return sdk.webhooks.constructEventAsync(raw,signature,secret,300,Stripe.createSubtleCryptoProvider()) },
   }
   const api = async req => { try { return await mongoRoutes(req,env,store,gateway) } catch { return Response.json({error:'Storage unavailable'},{status:503}) } }
-  const checkoutBody = () => ({token,contact,pickupType:'asap',items:[{id:'paneer-royal',quantity:1}]})
+  const checkoutBody = () => ({token,contact,pickupType:'asap',items:[{id:'paneer-royal',choice:'Spicy',instructions:'Pack separately',quantity:1}]})
   const webhook = (session,options={}) => {
     const payload=JSON.stringify({id:options.id??'evt_atlas_verification',type:'checkout.session.completed',livemode:options.live??false,data:{object:{id:session.id}}})
     const signature=sdk.webhooks.generateTestHeaderString({payload,secret:options.secret??env.STRIPE_TEST_WEBHOOK_SECRET,timestamp:options.timestamp})
@@ -103,6 +103,8 @@ test('Real Atlas sandbox: atomic payment, retries, authenticated kitchen/history
   const duplicate=await Promise.all([webhook(session),webhook(session)])
   assert.ok(duplicate.every(response=>response.status===200))
   assert.equal(await store.collection('order_lines').countDocuments({}),1)
+  assert.equal((await store.collection('payment_attempt_lines').findOne({})).selected_options_json, '["Spicy","Special instructions: Pack separately"]')
+  assert.equal((await store.collection('order_lines').findOne({})).selected_options_json, '["Spicy","Special instructions: Pack separately"]')
   assert.equal(await store.collection('stripe_events').countDocuments({}),1)
   assert.equal(await store.collection('email_outbox').countDocuments({}),1,'Duplicate payment queues one accepted email')
   assert.equal((await (await api(request('/api/test/order-status',{token}))).json()).verified,true)

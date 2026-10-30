@@ -1,3 +1,4 @@
+import { KitchenLineOptions } from './KitchenLineOptions'
 import { useEffect, useState } from 'react'
 import { cad, kitchenLabel, kitchenTime } from './kitchenHistory'
 
@@ -9,7 +10,7 @@ type Event = { kind?: string; previous_ready_at?: string; new_ready_at?: string;
 type Detail = { order: HistoricalOrder; lines: Line[]; payments: Payment[]; attemptLines: Line[]; events: Event[] }
 
 function SavedLines({ lines }: { lines: Line[] }) {
-  return <ul className="history-items">{lines.map(line => <li key={line.id}><strong>{line.quantity} × {line.item_name_snapshot}</strong><span>{cad(line.unit_price_cents)} each · {cad(line.line_total_cents)}</span>{line.selected_options_json !== '[]' && <small>Saved options: {line.selected_options_json}</small>}</li>)}</ul>
+  return <ul className="history-items">{lines.map(line => <li key={line.id}><strong>{line.quantity} × {line.item_name_snapshot}</strong><span>{cad(line.unit_price_cents)} each · {cad(line.line_total_cents)}</span><KitchenLineOptions json={line.selected_options_json} /></li>)}</ul>
 }
 
 export function KitchenOrderHistory({ onSessionExpired, initialOrderId = '' }: { onSessionExpired: () => void; initialOrderId?: string }) {

@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict'
+import { readFile, access } from 'node:fs/promises'
+import { test } from 'node:test'
+import { readMenuSnapshot } from '../scripts/menu-snapshot.mjs'
+
+test('FR-010/012: public preview includes every current approved menu item, price and photo', async () => {
+  const html = await readFile('client-menu-preview/dist/index.html', 'utf8')
+  const items = JSON.parse(html.match(/<script id="menu-data" type="application\/json">(.*?)<\/script>/s)[1])
+  assert.deepEqual(items, await readMenuSnapshot())
+  assert.equal(items.find(item => item.id === 'garlic-chutney').price, 1.49)
+  assert.equal(items.find(item => item.id === 'butter-bun').price, 1)
+  for (const path of new Set([...html.matchAll(/(?:src|href)="(\/images\/[^"?]+)"/g)].map(match => match[1]))) await access(`client-menu-preview/dist${path}`)
+  assert.ok(html.includes('Indo Chinese'))
+  assert.ok(html.includes('Kinnari'))
+  assert.ok(html.includes('Swaminarayan available'))
+})
+
+test('NFR-007: public artifact has no ordering APIs, server credentials, tracking access or browser network clients', async () => {
+  const html = await readFile('client-menu-preview/dist/index.html', 'utf8')
+  const bundle = await readFile('client-menu-preview/dist/menu.js', 'utf8')
+  for (const content of [html, bundle]) assert.doesNotMatch(content, /\/api\/|sk_(?:test|live)_|whsec_|mongodb(?:\+srv)?:|#kitchen|#payment|STRIPE_SECRET|MONGODB_URI|fetch\(|XMLHttpRequest|sendBeacon|WebSocket/)
+  assert.doesNotMatch(bundle, /process\.env/)
+  assert.ok(html.includes('No order or payment is submitted.'))
+  assert.ok(html.includes('Special instructions stay only in this browser.'))
+  for (const text of ['Choose your spice level', 'Choose your pop', 'Special instructions', 'Add another flavour', 'Make it 2 pieces']) assert.ok(bundle.includes(text), text)
+})

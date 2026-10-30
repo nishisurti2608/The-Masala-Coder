@@ -1,5 +1,9 @@
+import { useEffect, useState } from 'react'
 import { Icon } from './Icon'
 import { menuPhoto } from './menuPresentation'
+import { CategoryIcon } from './CategoryIcon'
+import { Testimonials } from './Testimonials'
+import { startHeroRotation } from './heroSlider'
 
 type HomeItem = { id: string; name: string; category: string; price: number; image?: string }
 type HomePageProps = {
@@ -14,7 +18,7 @@ type HomePageProps = {
 const categoryDetails: Record<string, { icon: 'snack' | 'burger' | 'bowl' | 'combo' | 'cup' | 'extras'; copy: string }> = {
   Snacks: { icon: 'snack', copy: 'Vada Pav, samosas & chaat' },
   'Burgers & fries': { icon: 'burger', copy: 'Paneer, veggie burgers & fries' },
-  Chinese: { icon: 'bowl', copy: 'Noodles, fried rice & more' },
+  'Indo Chinese': { icon: 'bowl', copy: 'Noodles, fried rice & more' },
   Combos: { icon: 'combo', copy: 'Explore our TMC combos' },
   Drinks: { icon: 'cup', copy: 'Tea, pop & cold drinks' },
   Extras: { icon: 'extras', copy: 'Cheese, chutney, naan & more' },
@@ -24,8 +28,15 @@ export function HomePage({ items, categories, onBrowse, onAdd, orderingEnabled=f
   const featured = ['paneer-royal', 'spicy-paneer-royal', 'veggie-burger', 'pav-bhaji']
     .map((id) => items.find((item) => item.id === id))
     .filter((item): item is HomeItem => item !== undefined)
-  const samosa = items.find((item) => item.id === 'samosa-two')
-  const fries = items.find((item) => item.id === 'peri-peri-fries')
+  const slides = ['samosa-two', 'vada-pav-one', 'pav-bhaji'].map(id => items.find(item => item.id === id)).filter((item): item is HomeItem => !!item)
+  const [slideIndex, setSlideIndex] = useState(0)
+  const activeIndex = slideIndex % Math.max(slides.length, 1)
+  const [interactionPaused, setInteractionPaused] = useState(false)
+  useEffect(() => {
+    if (slides.length < 2 || interactionPaused) return
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    return startHeroRotation(() => setSlideIndex(current => (current + 1) % slides.length), () => !document.hidden && !reducedMotion.matches)
+  }, [slides.length, interactionPaused])
 
   return <>
     <section className="home-hero content-width" aria-labelledby="home-heading">
@@ -35,21 +46,22 @@ export function HomePage({ items, categories, onBrowse, onAdd, orderingEnabled=f
         <p className="hero-description">Street bites, hearty burgers, and regional favourites. Explore the TMC menu and find your next pickup favourite.</p>
         <div className="hero-actions">
           <a className="button-primary" href="#menu" onClick={() => onBrowse()}>Browse Pickup Menu <Icon name="arrow" /></a>
-          <a className="button-gold" href="#categories"><Icon name="book" /> Browse Categories</a>
         </div>
         <div className="hero-perks">
           <span><Icon name="pin" /> Mississauga pickup</span>
           <span><Icon name="bag" /> Your TMC favourites</span>
           <span><Icon name="clock" /> {pickupLabel}</span>
         </div>
-        <p className="preview-fineprint">*Planned pickup estimate. Menu preview only; online ordering is not yet available.</p>
       </div>
-      <div className="hero-visual">
-        <img src={menuPhoto({ id: 'samosa-two' })} alt="TMC samosas with chutneys" fetchPriority="high" />
-        <span className="photo-badge"><span /> A TASTE OF THE STREET</span>
-        {samosa && <div className="hero-photo-caption"><div><small>FROM THE SNACKS MENU</small><strong>{samosa.name}</strong></div><span>${samosa.price.toFixed(2)}</span></div>}
-        <span className="photo-disclaimer">Serving may vary</span>
-      </div>
+      {slides.length > 0 && <section className="hero-visual" aria-label="Street food favourites" aria-roledescription="carousel" onMouseEnter={() => setInteractionPaused(true)} onMouseLeave={() => setInteractionPaused(false)} onFocusCapture={() => setInteractionPaused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setInteractionPaused(false) }}>
+        {slides.map((item, index) => <div className="hero-slide" data-slide={index} hidden={index !== activeIndex} key={item.id} role="group" aria-roledescription="slide" aria-label={`${index + 1} of ${slides.length}: ${item.name}`}>
+          <div className="hero-photo-frame"><span className="photo-badge"><span /> A TASTE OF THE STREET</span><button className="hero-photo-add" type="button" data-cart-add={item.id} disabled={!orderingEnabled} onClick={() => onAdd(item.id)} aria-label={`Add ${item.name} to cart`}><img src={menuPhoto(item)} alt={item.name} fetchPriority={index === 0 ? 'high' : undefined} loading={index === 0 ? 'eager' : 'lazy'} /><span>+ Add to cart</span></button></div>
+          <div className="hero-photo-caption"><strong>{item.name}</strong><span>${item.price.toFixed(2)}</span></div>
+          <p className="hero-item-description">{item.id === 'samosa-two' ? 'Our hand-folded samosas, deep-fried to golden perfection, broken over spiced potatoes and served with fresh sweet meethi (tamarind and dates) chutney.' : item.id === 'vada-pav-one' ? 'Discover Vada Pav from our street snacks menu.' : 'Enjoy Pav Bhaji from our street snacks menu.'}</p>
+        </div>)}
+        <div className="hero-slider-controls"><button type="button" data-slide-direction="-1" aria-label="Previous food" onClick={() => setSlideIndex((activeIndex + slides.length - 1) % slides.length)}>←</button><div className="hero-slider-dots">{slides.map((item, index) => <button type="button" key={item.id} data-slide-to={index} aria-label={`Show ${item.name}`} aria-pressed={index === activeIndex} onClick={() => setSlideIndex(index)} />)}</div><button type="button" data-slide-direction="1" aria-label="Next food" onClick={() => setSlideIndex((activeIndex + 1) % slides.length)}>→</button></div>
+      </section>}
+
     </section>
 
     <section className="featured-section" aria-labelledby="featured-heading">
@@ -58,17 +70,18 @@ export function HomePage({ items, categories, onBrowse, onAdd, orderingEnabled=f
         <div className="featured-grid">
           {featured.map((item) => <article className="featured-card" key={item.id}>
             <div className="featured-photo"><img src={menuPhoto(item)} alt={item.name} loading="lazy" /><span className="featured-tag">{item.category}</span></div>
-            <div className="featured-body"><h3>{item.name}</h3><p>{item.category === 'Burgers & fries' ? 'Explore our burgers & fries menu.' : 'A favourite from our snacks menu.'}</p><span className="item-detail">TMC · Pickup menu</span><div className="featured-price"><strong>${item.price.toFixed(2)}</strong><button className="button-primary" type="button" disabled={!orderingEnabled} onClick={() => onAdd(item.id)} aria-label={`Add ${item.name} to preview cart`}><span aria-hidden="true">+</span> Add</button></div></div>
+            <div className="featured-body"><h3>{item.name}</h3><p>{item.category === 'Burgers & fries' ? 'Explore our burgers & fries menu.' : 'A favourite from our snacks menu.'}</p><span className="item-detail">TMC · Pickup menu</span><div className="featured-price"><strong>${item.price.toFixed(2)}</strong><button className="button-primary" type="button" data-cart-add={item.id} disabled={!orderingEnabled} onClick={() => onAdd(item.id)} aria-label={`Add ${item.name} to cart`}><span aria-hidden="true">+</span> Add</button></div></div>
           </article>)}
         </div>
-        {fries && <div className="quick-add"><span className="quick-icon"><Icon name="bowl" /></span><div><h3>Add a Side: {fries.name}</h3><p>A little extra for your pickup cart.</p></div><strong>${fries.price.toFixed(2)}</strong><button type="button" className="button-dark" disabled={!orderingEnabled} onClick={() => onAdd(fries.id)} aria-label={`Add ${fries.name} to preview cart`}>+ Quick Add</button></div>}
       </div>
     </section>
 
     <section className="category-section content-width" id="categories" aria-labelledby="categories-heading">
       <div className="center-heading"><p className="eyebrow">CURATED MENU</p><h2 id="categories-heading">Explore Menu by Category</h2><p>Find your favourites, from street snacks to something on the side.</p></div>
-      <div className="category-grid">{categories.filter((name) => name !== 'All items').map((name) => <a key={name} href="#menu" className="category-tile" onClick={() => onBrowse(name)}><span className="tile-icon"><Icon name={categoryDetails[name]?.icon ?? 'snack'} /></span><div><h3>{name}</h3><p>{categoryDetails[name]?.copy ?? 'Explore the pickup menu'}</p></div><Icon name="arrow" /></a>)}</div>
+      <div className="category-grid">{categories.filter((name) => name !== 'All items').map((name) => <a key={name} href="#menu" className="category-tile" onClick={() => onBrowse(name)}><span className="tile-icon"><CategoryIcon category={name} /></span><div><h3>{name}</h3><p>{categoryDetails[name]?.copy ?? 'Explore the pickup menu'}</p></div><Icon name="arrow" /></a>)}</div>
+
     </section>
+    <Testimonials />
   </>
 }
 

@@ -17,7 +17,7 @@ export function gateway(env: TestEnv): Gateway {
     verify: (raw, signature, secret) => stripe.webhooks.constructEventAsync(raw, signature, secret, 300, Stripe.createSubtleCryptoProvider()),
   }
 }
-type Quote = { lines: { id: string; name: string; quantity: number; unitPriceCents: number; lineTotalCents: number }[]; subtotalCents: number; taxCents: number; totalCents: number }
+type Quote = { lines: { id: string; name: string; selectedOptions: string[]; quantity: number; unitPriceCents: number; lineTotalCents: number }[]; subtotalCents: number; taxCents: number; totalCents: number }
 type Attempt = { id: string; order_id: string; amount_cents: number; stripe_checkout_session_id: string | null; state: string }
 type CheckoutRequest = { token_hash: string; request_hash: string; order_id: string; attempt_id: string; expires_at: string }
 
@@ -98,10 +98,10 @@ export async function testPayments(request: Request, env: TestEnv, injected?: Ga
     const checked = await quoteCart(new Request(request.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: body.items }) }), env.DB)
     if (!checked.ok) return checked
     const quote = await checked.json<Quote>()
-    quote.lines.sort((a, b) => a.id.localeCompare(b.id))
+    quote.lines.sort((a, b) => `${a.id}:${JSON.stringify(a.selectedOptions)}`.localeCompare(`${b.id}:${JSON.stringify(b.selectedOptions)}`))
     if (quote.totalCents < 50) return json({ error: 'Test checkout total is too small.' }, 400)
     const tokenHash = await hash(body.token)
-    const requestHash = await hash(JSON.stringify({ details, lines: quote.lines.slice().sort((a, b) => a.id.localeCompare(b.id)), total: quote.totalCents }))
+    const requestHash = await hash(JSON.stringify({ details, lines: quote.lines.slice().sort((a, b) => `${a.id}:${JSON.stringify(a.selectedOptions)}`.localeCompare(`${b.id}:${JSON.stringify(b.selectedOptions)}`)), total: quote.totalCents }))
     let saved = await env.DB.prepare('SELECT * FROM test_checkout_requests WHERE token_hash=?').bind(tokenHash).first<CheckoutRequest>()
     if (saved && (saved.request_hash !== requestHash || Date.parse(saved.expires_at) <= Date.now())) return json({ error: 'This checkout has changed or expired. Start again from the cart.' }, 409)
     if (saved) {
@@ -119,7 +119,7 @@ export async function testPayments(request: Request, env: TestEnv, injected?: Ga
         env.DB.prepare(`INSERT INTO orders (id, order_number, customer_name, customer_phone, customer_email, pickup_type, subtotal_cents, tax_cents, total_cents, is_test) VALUES (?, ?, ?, ?, ?, 'asap', ?, ?, ?, 1)`).bind(orderId, number, details.name, details.mobile, details.email, quote.subtotalCents, quote.taxCents, quote.totalCents),
         env.DB.prepare(`INSERT INTO payment_attempts (id, order_id, purpose, amount_cents) VALUES (?, ?, 'initial_order', ?)`).bind(attemptId, orderId, quote.totalCents),
         env.DB.prepare('INSERT INTO test_checkout_requests (token_hash, request_hash, order_id, attempt_id, expires_at) VALUES (?, ?, ?, ?, ?)').bind(tokenHash, requestHash, orderId, attemptId, expires),
-        ...quote.lines.map(line => env.DB.prepare(`INSERT INTO payment_attempt_lines (id, payment_attempt_id, menu_item_id, item_name_snapshot, quantity, unit_price_cents, line_total_cents) VALUES (?, ?, ?, ?, ?, ?, ?)`).bind(crypto.randomUUID(), attemptId, line.id, line.name, line.quantity, line.unitPriceCents, line.lineTotalCents)),
+        ...quote.lines.map(line => env.DB.prepare(`INSERT INTO payment_attempt_lines (id, payment_attempt_id, menu_item_id, item_name_snapshot, selected_options_json, quantity, unit_price_cents, line_total_cents) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`).bind(crypto.randomUUID(), attemptId, line.id, line.name, JSON.stringify(line.selectedOptions), line.quantity, line.unitPriceCents, line.lineTotalCents)),
       ]
       try { await env.DB.batch(statements) } catch {
         // A simultaneous retry can win the unique token constraint; use its saved request only when identical.
@@ -137,7 +137,7 @@ export async function testPayments(request: Request, env: TestEnv, injected?: Ga
       expires_at: Math.floor(Date.parse(saved.expires_at) / 1000) - 25200,
       metadata: { order_id: saved.order_id, attempt_id: saved.attempt_id },
       line_items: [
-        ...quote.lines.map(line => ({ quantity: line.quantity, price_data: { currency: 'cad', unit_amount: line.unitPriceCents, product_data: { name: line.name } } })),
+        ...quote.lines.map(line => ({ quantity: line.quantity, price_data: { currency: 'cad', unit_amount: line.unitPriceCents, product_data: { name: [line.name, ...line.selectedOptions.filter(option => !option.startsWith('Special instructions: '))].join(' · ') } } })),
         { quantity: 1, price_data: { currency: 'cad', unit_amount: quote.taxCents, product_data: { name: 'Ontario HST (13%)' } } },
       ],
     }, saved.attempt_id)

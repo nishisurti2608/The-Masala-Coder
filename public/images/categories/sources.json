@@ -1,0 +1,26 @@
+[
+  {
+    "name": "snacks",
+    "source": "Owner-supplied Pop.svg (snack artwork); background removed and viewBox tightened"
+  },
+  {
+    "name": "burgers",
+    "source": "Owner-supplied burger_fries.svg; background removed and viewBox tightened"
+  },
+  {
+    "name": "indo-chinese",
+    "source": "Owner-supplied chinese.svg; separate background removed and viewBox tightened"
+  },
+  {
+    "name": "combos",
+    "source": "Owner-supplied combo.svg; separate background removed and viewBox tightened"
+  },
+  {
+    "name": "drinks",
+    "source": "Owner-supplied Drinks.svg; separate background removed and viewBox tightened"
+  },
+  {
+    "name": "extras",
+    "source": "Owner-supplied Extras.svg; separate background removed and viewBox tightened"
+  }
+]
