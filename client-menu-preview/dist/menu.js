@@ -9114,9 +9114,9 @@ var h = /* @__PURE__ */ e(((e) => {
 	t.exports = h();
 })))();
 function _({ items: e }) {
-	let t = [...new Set(e.map((e) => e.category))], [n, r] = (0, l.useState)("All"), [i, a] = (0, l.useState)(""), o = i.trim().toLowerCase(), s = t.map((t) => ({
+	let t = [...new Set(e.map((e) => e.category))], [n, r] = (0, l.useState)("All"), [i, a] = (0, l.useState)(""), o = (0, l.useRef)(null), s = i.trim().toLowerCase(), c = t.map((t) => ({
 		name: t,
-		items: e.filter((e) => e.category === t && (n === "All" || n === t) && e.name.toLowerCase().includes(o))
+		items: e.filter((e) => e.category === t && (n === "All" || n === t) && e.name.toLowerCase().includes(s))
 	})).filter((e) => e.items.length);
 	return /* @__PURE__ */ (0, g.jsxs)("div", {
 		className: "restaurant-menu",
@@ -9156,24 +9156,42 @@ function _({ items: e }) {
 						className: "menu-heading",
 						children: [/* @__PURE__ */ (0, g.jsx)("h1", { children: "Our menu" }), /* @__PURE__ */ (0, g.jsx)("span", { children: "CAD · Prices before tax" })]
 					}),
-					/* @__PURE__ */ (0, g.jsxs)("label", {
+					/* @__PURE__ */ (0, g.jsxs)("div", {
 						className: "menu-search",
-						children: [/* @__PURE__ */ (0, g.jsx)("span", {
-							className: "sr-only",
-							children: "Search menu"
-						}), /* @__PURE__ */ (0, g.jsx)("input", {
-							type: "search",
-							placeholder: "Search dishes",
-							value: i,
-							onChange: (e) => a(e.target.value)
-						})]
+						children: [
+							/* @__PURE__ */ (0, g.jsx)("label", {
+								className: "sr-only",
+								htmlFor: "menu-search",
+								children: "Search menu"
+							}),
+							/* @__PURE__ */ (0, g.jsx)("input", {
+								ref: o,
+								id: "menu-search",
+								type: "search",
+								placeholder: "Search dishes",
+								value: i,
+								onChange: (e) => a(e.target.value)
+							}),
+							i.length > 0 && /* @__PURE__ */ (0, g.jsx)("button", {
+								className: "search-clear",
+								type: "button",
+								"aria-label": "Clear search",
+								onClick: () => {
+									a(""), o.current?.focus();
+								},
+								children: /* @__PURE__ */ (0, g.jsx)("span", {
+									"aria-hidden": "true",
+									children: "×"
+								})
+							})
+						]
 					}),
 					/* @__PURE__ */ (0, g.jsxs)("p", {
 						className: "sr-only",
 						role: "status",
-						children: [s.reduce((e, t) => e + t.items.length, 0), " menu items"]
+						children: [c.reduce((e, t) => e + t.items.length, 0), " menu items"]
 					}),
-					s.map((e) => /* @__PURE__ */ (0, g.jsxs)("section", {
+					c.map((e) => /* @__PURE__ */ (0, g.jsxs)("section", {
 						className: "menu-category",
 						"aria-labelledby": `category-${t.indexOf(e.name)}`,
 						children: [/* @__PURE__ */ (0, g.jsx)("h2", {
@@ -9197,13 +9215,16 @@ function _({ items: e }) {
 									children: [
 										/* @__PURE__ */ (0, g.jsx)("h3", { children: e.name }),
 										/* @__PURE__ */ (0, g.jsxs)("strong", { children: ["$", e.price.toFixed(2)] }),
-										m(e.id) && /* @__PURE__ */ (0, g.jsx)("small", { children: "Swaminarayan available" })
+										m(e.id) && /* @__PURE__ */ (0, g.jsx)("span", {
+											className: "swaminarayan-label",
+											children: "Swaminarayan Available"
+										})
 									]
 								})]
 							}, e.id))
 						})]
 					}, e.name)),
-					!s.length && /* @__PURE__ */ (0, g.jsx)("p", {
+					!c.length && /* @__PURE__ */ (0, g.jsx)("p", {
 						role: "status",
 						className: "menu-empty",
 						children: "No dishes match your search."

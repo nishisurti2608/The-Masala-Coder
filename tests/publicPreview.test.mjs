@@ -11,7 +11,7 @@ test('FR-010/012: public preview includes every current approved menu item, pric
   assert.equal(items.find(item => item.id === 'butter-bun').price, 1)
   for (const path of new Set([...html.matchAll(/(?:src|href)="(\/images\/[^"?]+)"/g)].map(match => match[1]))) await access(`client-menu-preview/dist${path}`)
   assert.ok(html.includes('Indo Chinese'))
-  assert.ok(html.includes('Swaminarayan available'))
+  assert.ok(html.includes('Swaminarayan Available'))
 })
 
 test('NFR-007: public artifact has no ordering APIs, server credentials, tracking access or browser network clients', async () => {

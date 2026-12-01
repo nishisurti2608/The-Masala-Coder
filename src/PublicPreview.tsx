@@ -1,5 +1,5 @@
 // In-store menu: category browsing and photos, with no ordering controls.
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { menuPhoto } from './menuPresentation'
 import { allowsSwaminarayan } from './menuChoices'
 
@@ -9,6 +9,7 @@ export function PublicPreview({ items }: { items: Item[] }) {
   const categories = [...new Set(items.map(item => item.category))]
   const [category, setCategory] = useState('All')
   const [search, setSearch] = useState('')
+  const searchInput = useRef<HTMLInputElement>(null)
   const query = search.trim().toLowerCase()
   const groups = categories.map(name => ({
     name,
@@ -23,13 +24,17 @@ export function PublicPreview({ items }: { items: Item[] }) {
     </nav>
     <main id="menu" className="menu-content">
       <div className="menu-heading"><h1>Our menu</h1><span>CAD · Prices before tax</span></div>
-      <label className="menu-search"><span className="sr-only">Search menu</span><input type="search" placeholder="Search dishes" value={search} onChange={event => setSearch(event.target.value)} /></label>
+      <div className="menu-search">
+        <label className="sr-only" htmlFor="menu-search">Search menu</label>
+        <input ref={searchInput} id="menu-search" type="search" placeholder="Search dishes" value={search} onChange={event => setSearch(event.target.value)} />
+        {search.length > 0 && <button className="search-clear" type="button" aria-label="Clear search" onClick={() => { setSearch(''); searchInput.current?.focus() }}><span aria-hidden="true">×</span></button>}
+      </div>
       <p className="sr-only" role="status">{groups.reduce((count, group) => count + group.items.length, 0)} menu items</p>
       {groups.map(group => <section className="menu-category" key={group.name} aria-labelledby={`category-${categories.indexOf(group.name)}`}>
         <h2 id={`category-${categories.indexOf(group.name)}`}>{group.name}</h2>
         <div className="dish-grid">{group.items.map(item => <article className="dish" key={item.id}>
           <div className="dish-photo"><img src={menuPhoto(item)} alt={item.name} width="640" height="640" loading="lazy" /></div>
-          <div className="dish-details"><h3>{item.name}</h3><strong>${item.price.toFixed(2)}</strong>{allowsSwaminarayan(item.id) && <small>Swaminarayan available</small>}</div>
+          <div className="dish-details"><h3>{item.name}</h3><strong>${item.price.toFixed(2)}</strong>{allowsSwaminarayan(item.id) && <span className="swaminarayan-label">Swaminarayan Available</span>}</div>
         </article>)}</div>
       </section>)}
       {!groups.length && <p role="status" className="menu-empty">No dishes match your search.</p>}
