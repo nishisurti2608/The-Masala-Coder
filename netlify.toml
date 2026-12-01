@@ -1,0 +1,7 @@
+# Publish only the in-store menu. The ordering Worker is a separate app.
+[build]
+  command = "node scripts/build-client-preview.mjs"
+  publish = "client-menu-preview/dist"
+
+[build.environment]
+  NODE_VERSION = "22.16.0"

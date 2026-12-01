@@ -33,3 +33,6 @@ dist-ssr
 !.dev.vars.example
 .env*
 !.env.example
+
+# Netlify local link and runtime state
+.netlify/
