@@ -47,3 +47,13 @@ test('Burger category includes both new extras; Spicy Dip remains available in E
   assert.equal(appearsInCategory(dip, 'Extras'), true)
   assert.equal(appearsInCategory(dip, 'Drinks'), false)
 })
+
+test('Chole Samosa Chaat stays on the menu without a Swaminarayan claim', async () => {
+  const html = await readFile('client-menu-preview/dist/index.html', 'utf8')
+  const articles = [...html.matchAll(/<article class="dish"[^>]*>(.*?)<\/article>/gs)].map(match => match[1])
+  const chole = articles.find(article => article.includes('<h3>Chole Samosa Chaat</h3>'))
+  assert.ok(chole, 'Dish is retained')
+  assert.ok(!chole.includes('Swaminarayan'))
+  const samosa = articles.find(article => article.includes('<h3>Samosa Chaat</h3>'))
+  assert.ok(samosa.includes('Swaminarayan Available'))
+})

@@ -40,4 +40,5 @@ test('FR-010: dietary options and free text stay distinct in the cart and surviv
   assert.equal(allowsSwaminarayan('samosa-two'), true)
   assert.equal(allowsSwaminarayan('dabeli-two'), true)
   assert.equal(allowsSwaminarayan('aloo-puff'), false)
+  assert.equal(allowsSwaminarayan('chole-samosa-chaat'), false)
 })

@@ -6,7 +6,7 @@ export function itemChoices(id: string): readonly string[] {
   return id === 'pop' ? popChoices : spicyItems.has(id) ? spiceChoices : []
 }
 export type ItemPreferences = { swaminarayan?: boolean; instructions?: string }
-const swaminarayanItems = new Set(['samosa-two', 'samosa-chaat', 'chole-samosa-chaat', 'dabeli-one', 'dabeli-two', 'amul-cheese-dabeli'])
+const swaminarayanItems = new Set(['samosa-two', 'samosa-chaat', 'dabeli-one', 'dabeli-two', 'amul-cheese-dabeli'])
 export function allowsSwaminarayan(id: string): boolean { return swaminarayanItems.has(id) }
 export function selectionKey(id: string, choice?: string, preferences: ItemPreferences = {}): string {
   const base = choice ? `${id}~${choice}` : id
