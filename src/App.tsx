@@ -75,7 +75,8 @@ const menuItems: MenuItem[] = [
   { id: 'garlic-naan', name: 'Garlic Naan', category: 'Extras', price: 1.49 },
   { id: 'extra-naan', name: 'Extra Naan', category: 'Extras', price: 1.49 },
   { id: 'extra-kulcha', name: 'Extra Kulcha', category: 'Extras', price: 1.00 },
-  { id: 'garlic-chutney', name: 'Garlic Chutney', category: 'Extras', price: 1.49 },
+  { id: 'garlic-chutney', name: 'Garlic Chutney', category: 'Extras', price: 1.00 },
+  { id: 'spicy-dip', name: 'Spicy Dip', category: 'Extras', price: 1.49 },
   { id: 'butter-bun', name: 'Butter Bun', category: 'Extras', price: 1.00 },
 ]
 

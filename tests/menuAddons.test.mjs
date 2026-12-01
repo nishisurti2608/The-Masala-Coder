@@ -12,7 +12,7 @@ test('FR-010: screenshot groups use approved menu prices and beverage selection 
   assert.deepEqual(groups.map(group => [group.title, group.limit]), [['Extra', 1], ['Preparation Addition', 1], ['Chutney', 1], ['Recommended Beverages', 3]])
   assert.equal(groups[0].options[0].price, 1.99)
   assert.equal(groups[1].options[0].price, 1)
-  assert.equal(groups[2].options[0].price, 1.49)
+  assert.equal(groups[2].options[0].price, 1)
   const beverages = groups[3]
   assert.deepEqual(beverages.options.map(option => option.name), ['Masala Chai', 'Thums Up', 'Water Bottle', 'Diet Coke', 'Fanta', 'Coke Classic'])
   let selected = []
@@ -31,7 +31,7 @@ test('FR-010: main item and optional extras are added together with retained spi
   const cart = { water: 1 }
   const next = addConfiguredItem(cart, 'pav-bhaji', 'Spicy', [{ id: 'extra-cheese' }, { id: 'butter-bun' }, { id: 'garlic-chutney' }, { id: 'tea' }, { id: 'water' }, { id: 'pop', choice: 'Diet Coke' }])
   assert.deepEqual(cart, { water: 1 })
-  assert.equal(previewSubtotalCents(items, next), 1993)
+  assert.equal(previewSubtotalCents(items, next), 1944)
   const selections = cartSelections(next)
   assert.ok(selections.some(line => line.id === 'pop' && line.choice === 'Diet Coke'))
   assert.ok(selections.some(line => line.id === 'garlic-chutney' && line.choice === 'Spicy'))

@@ -6,6 +6,7 @@ import { quoteCart } from '../worker/cartQuote.ts'
 import worker from '../worker/index.ts'
 import { readMenuSnapshot } from '../scripts/menu-snapshot.mjs'
 
+const dipUpdate = await readFile('migrations/0010_spicy_dip_and_chutney_price.sql', 'utf8')
 const chutneyPrice = await readFile('migrations/0009_garlic_chutney_price.sql', 'utf8')
 const extras = await readFile('migrations/0008_owner_extras.sql', 'utf8')
 const schema = await readFile('migrations/0001_initial_schema.sql', 'utf8')
@@ -23,6 +24,7 @@ function database(t) {
   sqlite.exec(categoryCorrection)
   sqlite.exec(extras)
   sqlite.exec(chutneyPrice)
+  sqlite.exec(dipUpdate)
   return { sqlite, db: { prepare(sql) { return { bind(...values) { return { async all() { return { success: true, results: sqlite.prepare(sql).all(...values) } } } } } } } }
 }
 function request(items, extra = {}) {
@@ -34,7 +36,7 @@ test('FR-010/012: migrated D1 menu exactly preserves all current menu IDs, names
   const { sqlite } = database(t)
   const rows = sqlite.prepare('SELECT m.id, m.name, m.base_price_cents, m.image_url, c.name AS category FROM menu_items m JOIN menu_categories c ON c.id=m.category_id WHERE m.is_active = 1 ORDER BY m.sort_order').all()
   const items = await readMenuSnapshot()
-  assert.equal(rows.length, 44)
+  assert.equal(rows.length, 45)
   assert.deepEqual(rows.map(row => ({ id: row.id, name: row.name, category: row.category, price: row.base_price_cents, image: row.image_url })), items.map(item => ({ id: item.id, name: item.name, category: item.category, price: Math.round(item.price * 100), image: item.image ?? null })))
 })
 
@@ -132,13 +134,14 @@ test('FR-010/012: owner extras quote in cents, migration is repeatable and forge
   const { sqlite, db } = database(t)
   sqlite.exec(extras)
   sqlite.exec(chutneyPrice)
-  const response = await quoteCart(request([{ id: 'garlic-chutney', quantity: 2, price: 0 }, { id: 'butter-bun', quantity: 3, price: 0 }]), db)
+  sqlite.exec(dipUpdate)
+  const response = await quoteCart(request([{ id: 'garlic-chutney', quantity: 2, price: 0 }, { id: 'butter-bun', quantity: 3, price: 0 }, { id: 'spicy-dip', quantity: 1, price: 0 }]), db)
   assert.equal(response.status, 200)
   const quote = await response.json()
-  assert.equal(quote.subtotalCents, 598)
-  assert.equal(quote.taxCents, 78)
-  assert.equal(quote.totalCents, 676)
-  assert.deepEqual(quote.lines.map(line => line.name), ['Garlic Chutney', 'Butter Bun'])
+  assert.equal(quote.subtotalCents, 649)
+  assert.equal(quote.taxCents, 84)
+  assert.equal(quote.totalCents, 733)
+  assert.deepEqual(quote.lines.map(line => line.name), ['Garlic Chutney', 'Butter Bun', 'Spicy Dip'])
   assert.equal(sqlite.prepare("SELECT COUNT(*) AS count FROM menu_items WHERE id IN ('garlic-chutney','butter-bun') AND category_id = 'category-6'").get().count, 2)
 })
 

@@ -40,6 +40,7 @@ const suppliedMenuPhotos: Record<string, string> = {
   'dabeli-one': '/images/menu/dabeli.webp',
   'chole-rice': '/images/menu/chole-rice.webp',
   'pop': '/images/menu/pop.webp',
+  'spicy-dip': '/images/menu/spicy-dip.webp',
   'garlic-chutney': '/images/menu/garlic-chutney.webp',
   'butter-bun': '/images/menu/butter-bun.webp',
   'chutney': '/images/menu/chutneys.webp',

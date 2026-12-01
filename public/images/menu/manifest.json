@@ -494,5 +494,15 @@
     "width": 1000,
     "height": 1000,
     "bytes": 60654
+  },
+  {
+    "source": "spicy dip.jpg (TMC chutney template composite)",
+    "path": "/images/menu/spicy-dip.webp",
+    "itemIds": [
+      "spicy-dip"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 54840
   }
 ]
