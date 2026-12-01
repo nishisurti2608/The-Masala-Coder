@@ -21,11 +21,13 @@ Kitchen tickets and history now show **Loyal customer** from the sixth distinct 
 - Stripe-hosted Checkout and verified webhooks for local sandbox payments only.
 - Cloudflare Workers Free + MongoDB Atlas Free remain the selected tiers for the local ordering app; its APIs are not publicly deployed. The isolated static client preview is published through Sites. No paid plan is enabled.
 
-## Public client preview
+## Public restaurant menu
 
-`client-menu-preview/` contains the isolated static restaurant menu and its existing hosting manifest. The public page opens directly to all 44 dishes grouped by category, with photos, unchanged prices, category filters and search. It has no homepage, pickup messaging, cart, checkout, tracking, delivery links, or location sections. The ordering app remains separate.
+The current public in-store menu is [TMC Restaurant Menu](https://tmc-restaurant-menu.speedysnail17.chatgpt.site). It is owned by the currently connected Sites account. Its publishing identity is saved in `restaurant-menu/.openai/hosting.json`. It displays 44 dishes grouped by category, with photos, unchanged prices, category filters and search. It has no homepage, pickup messaging, cart, checkout, tracking, delivery links, or location sections. The ordering app remains separate.
 
-Run `node scripts/build-client-preview.mjs` from the app root to refresh the public HTML, CSS, images and browser bundle from `src/PublicPreview.tsx`, `src/PublicPreview.css`, and the shared menu data. Publish through the Sites workflow with the existing project ID and audience. Publishing to the current URL requires the Sites owner account; pushing this GitHub repository alone does not update it. Never upload the main app's Worker artifacts or `.dev.vars`.
+Run `node scripts/build-client-preview.mjs` from the app root to refresh the public HTML, CSS, images and browser bundle from `src/PublicPreview.tsx`, `src/PublicPreview.css`, and shared menu data. Copy the resulting `client-menu-preview/dist/` into `restaurant-menu/dist/`, then synchronize the `restaurant-menu/` snapshot to the existing Sites source repository and publish through the Sites workflow. Preserve the new site's ID and public access. Never upload the main app's Worker artifacts or `.dev.vars`.
+
+The original `client-menu-preview/.openai/hosting.json` is retained as a record of the older site on the other account. That older URL and QR code still open the older publication. Use the new restaurant-menu URL for new QR codes. Pushing this GitHub repository alone does not publish either Site.
 
 ## Requirements source
 
