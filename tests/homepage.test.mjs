@@ -49,19 +49,13 @@ test('Owner header UI: exact navigation, no pickup badge, and direct external re
   ]) assert.ok(html.includes(`href="${url}" target="_blank" rel="noopener noreferrer"`))
 })
 
-test('Public client preview: requested navigation works without exposing pickup APIs, payments or kitchen', async () => {
+test('In-store public menu opens directly to dishes and excludes the ordering-site navigation', async () => {
   const html = await readFile('client-menu-preview/dist/index.html', 'utf8')
-  for (const page of ['home', 'menu', 'about', 'track']) assert.ok(html.includes(`data-page="${page}"`))
-  for (const disallowed of ['class="pickup-strip"', 'STORE PICKUP ONLY', 'No Delivery Available', '/api/', '#kitchen', 'sk_test_', 'whsec_']) assert.ok(!html.includes(disallowed), disallowed)
-  assert.equal((html.match(/class="menu-card"/g) ?? []).length, 44)
-  assert.ok(html.includes('Order tracking is not available on this menu preview.'))
-  assert.ok(!html.includes('Local testing only. Sandbox checkout uses test cards'))
-  assert.ok(!html.includes('class="review-note"'))
-  assert.ok(!html.includes('Browse Categories'))
-  assert.ok(html.includes('drawer-backdrop preview-cart-dialog'))
-  assert.ok(html.includes('No order or payment is submitted.'))
-  const source = await readFile('src/App.tsx', 'utf8')
-  assert.ok(!source.includes('className="preview-banner'))
+  const markup = html.split('<script id="menu-data"')[0]
+  assert.ok(markup.includes('<main id="menu"'))
+  assert.ok(markup.includes('aria-label="Menu categories"'))
+  assert.equal((markup.match(/class="dish"/g) ?? []).length, 44)
+  for (const disallowed of ['data-page=', 'Pickup', 'Track Order', 'About Us', 'preview-cart-dialog', '/api/', '#kitchen', 'sk_test_', 'whsec_']) assert.ok(!markup.includes(disallowed), disallowed)
 })
 
 // Read the actual menu literals without importing App or requiring browser globals.

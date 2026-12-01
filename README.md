@@ -23,7 +23,9 @@ Kitchen tickets and history now show **Loyal customer** from the sixth distinct 
 
 ## Public client preview
 
-`client-menu-preview/` contains the sanitized static Site snapshot and its hosting manifest. Its separate Sites Git metadata is not included in this repository. From the app root, run `node scripts/build-client-preview.mjs` to refresh the preview HTML, CSS and images. Browser navigation, category filtering, search and review-cart choices use `src/PublicPreview.tsx` and shared storefront components, compiled into `client-menu-preview/dist/menu.js`. The Track Order view explains that tracking is unavailable in the public preview; delivery links open the owner's external restaurant listings. Publish preview updates through the Sites workflow, preserving the existing project ID and public audience. Never upload the main app's Worker artifacts or `.dev.vars`.
+`client-menu-preview/` contains the isolated static restaurant menu and its existing hosting manifest. The public page opens directly to all 44 dishes grouped by category, with photos, unchanged prices, category filters and search. It has no homepage, pickup messaging, cart, checkout, tracking, delivery links, or location sections. The ordering app remains separate.
+
+Run `node scripts/build-client-preview.mjs` from the app root to refresh the public HTML, CSS, images and browser bundle from `src/PublicPreview.tsx`, `src/PublicPreview.css`, and the shared menu data. Publish through the Sites workflow with the existing project ID and audience. Publishing to the current URL requires the Sites owner account; pushing this GitHub repository alone does not update it. Never upload the main app's Worker artifacts or `.dev.vars`.
 
 ## Requirements source
 
