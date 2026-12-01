@@ -23,7 +23,7 @@ export function PublicPreview({ items }: { items: Item[] }) {
       <div className="category-tabs">{['All', ...categories].map(name => <button key={name} type="button" aria-pressed={category === name} onClick={() => setCategory(name)}>{name}</button>)}</div>
     </nav>
     <main id="menu" className="menu-content">
-      <div className="menu-heading"><h1>Our menu</h1><span>CAD · Prices before tax</span></div>
+      <div className="menu-heading"><h1>Our menu</h1><span>CAD · Prices Before Tax</span></div>
       <div className="menu-search">
         <label className="sr-only" htmlFor="menu-search">Search menu</label>
         <input ref={searchInput} id="menu-search" type="search" placeholder="Search dishes" value={search} onChange={event => setSearch(event.target.value)} />

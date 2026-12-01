@@ -9158,7 +9158,7 @@ function v({ items: e }) {
 				children: [
 					/* @__PURE__ */ (0, _.jsxs)("div", {
 						className: "menu-heading",
-						children: [/* @__PURE__ */ (0, _.jsx)("h1", { children: "Our menu" }), /* @__PURE__ */ (0, _.jsx)("span", { children: "CAD · Prices before tax" })]
+						children: [/* @__PURE__ */ (0, _.jsx)("h1", { children: "Our menu" }), /* @__PURE__ */ (0, _.jsx)("span", { children: "CAD · Prices Before Tax" })]
 					}),
 					/* @__PURE__ */ (0, _.jsxs)("div", {
 						className: "menu-search",
