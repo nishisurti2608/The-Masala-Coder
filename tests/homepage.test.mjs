@@ -54,7 +54,7 @@ test('In-store public menu opens directly to dishes and excludes the ordering-si
   const markup = html.split('<script id="menu-data"')[0]
   assert.ok(markup.includes('<main id="menu"'))
   assert.ok(markup.includes('aria-label="Menu categories"'))
-  assert.equal((markup.match(/class="dish"/g) ?? []).length, 45)
+  assert.equal((markup.match(/class="dish"/g) ?? []).length, 47)
   for (const disallowed of ['data-page=', 'Pickup', 'Track Order', 'About Us', 'preview-cart-dialog', '/api/', '#kitchen', 'sk_test_', 'whsec_']) assert.ok(!markup.includes(disallowed), disallowed)
 })
 
@@ -85,7 +85,7 @@ test('FR-010/012: menu changes cannot crash homepage or show missing item prices
 })
 
 test('FR-010: homepage uses the existing menu prices, including the supplied samosa price', () => {
-  assert.equal(items.length, 45)
+  assert.equal(items.length, 46)
   assert.equal(items.find(item => item.id === 'fried-rice').name, 'Veg Schezwan Rice')
   assert.ok(!items.some(item => item.id === 'chinese-bhel'))
   const html = renderToStaticMarkup(createElement(HomePage, { items, categories, onBrowse() {}, onAdd() {} }))

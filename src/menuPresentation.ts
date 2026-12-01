@@ -40,6 +40,7 @@ const suppliedMenuPhotos: Record<string, string> = {
   'dabeli-one': '/images/menu/dabeli.webp',
   'chole-rice': '/images/menu/chole-rice.webp',
   'pop': '/images/menu/pop.webp',
+  'cheddar-cheese-slice': '/images/menu/cheddar-cheese-slice.webp',
   'spicy-dip': '/images/menu/spicy-dip.webp',
   'garlic-chutney': '/images/menu/garlic-chutney.webp',
   'butter-bun': '/images/menu/butter-bun.webp',
@@ -52,4 +53,9 @@ const suppliedMenuPhotos: Record<string, string> = {
 
 export function menuPhoto(item: MenuPhotoItem): string | undefined {
   return suppliedMenuPhotos[item.id] ?? item.image
+}
+
+// Spicy Dip remains in Extras and also appears alongside burgers.
+export function appearsInCategory(item: { id: string; category: string }, category: string): boolean {
+  return item.category === category || (item.id === 'spicy-dip' && category === 'Burgers & fries')
 }

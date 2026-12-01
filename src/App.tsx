@@ -78,6 +78,7 @@ const menuItems: MenuItem[] = [
   { id: 'garlic-chutney', name: 'Garlic Chutney', category: 'Extras', price: 1.00 },
   { id: 'spicy-dip', name: 'Spicy Dip', category: 'Extras', price: 1.49 },
   { id: 'butter-bun', name: 'Butter Bun', category: 'Extras', price: 1.00 },
+  { id: 'cheddar-cheese-slice', name: 'Cheddar Cheese Slice', category: 'Burgers & fries', price: 0.99 },
 ]
 
 const photoAlt: Record<string, string> = {

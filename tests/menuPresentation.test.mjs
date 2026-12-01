@@ -6,11 +6,11 @@ import { readMenuSnapshot } from '../scripts/menu-snapshot.mjs'
 
 const manifest = JSON.parse(await readFile('public/images/menu/manifest.json', 'utf8'))
 
-test('FR-010/012: all imported photos are optimized WebP assets and all 45 matches use existing menu IDs', async () => {
+test('FR-010/012: all imported photos are optimized WebP assets and all 46 matches use existing menu IDs', async () => {
   const items = await readMenuSnapshot()
   const ids = new Set(items.map(item => item.id))
   const matched = new Set()
-  assert.equal(manifest.length, 52)
+  assert.equal(manifest.length, 53)
   for (const photo of manifest) {
     const bytes = await readFile(`public${photo.path}`)
     assert.equal(bytes.toString('ascii', 0, 4), 'RIFF')
@@ -26,7 +26,7 @@ test('FR-010/012: all imported photos are optimized WebP assets and all 45 match
       assert.deepEqual(item, original)
     }
   }
-  assert.equal(matched.size, 45)
+  assert.equal(matched.size, 46)
   assert.deepEqual([...matched].sort(), [...ids].sort())
 })
 

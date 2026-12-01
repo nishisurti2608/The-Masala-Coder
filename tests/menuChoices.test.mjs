@@ -22,7 +22,7 @@ test('Owner choice: puff and samosa dishes have no spice options; other food cho
   const { readMenuSnapshot } = await import('../scripts/menu-snapshot.mjs')
   const { itemChoices } = await import('../src/menuChoices.ts')
   for (const item of await readMenuSnapshot()) {
-    if (/puff|samosa/i.test(item.name) || item.id === 'spicy-dip') assert.deepEqual(itemChoices(item.id), [], item.id)
+    if (/puff|samosa/i.test(item.name) || ['spicy-dip', 'cheddar-cheese-slice'].includes(item.id)) assert.deepEqual(itemChoices(item.id), [], item.id)
     else if (item.category !== 'Drinks') assert.deepEqual(itemChoices(item.id), ['Mild', 'Spicy', 'Extra Indian Spicy'], item.id)
   }
   assert.deepEqual(itemChoices('pop'), ['Diet Coke', 'Fanta', 'Coke Classic'])

@@ -6,6 +6,7 @@ import { quoteCart } from '../worker/cartQuote.ts'
 import worker from '../worker/index.ts'
 import { readMenuSnapshot } from '../scripts/menu-snapshot.mjs'
 
+const cheddarUpdate = await readFile('migrations/0011_cheddar_cheese_slice.sql', 'utf8')
 const dipUpdate = await readFile('migrations/0010_spicy_dip_and_chutney_price.sql', 'utf8')
 const chutneyPrice = await readFile('migrations/0009_garlic_chutney_price.sql', 'utf8')
 const extras = await readFile('migrations/0008_owner_extras.sql', 'utf8')
@@ -25,6 +26,7 @@ function database(t) {
   sqlite.exec(extras)
   sqlite.exec(chutneyPrice)
   sqlite.exec(dipUpdate)
+  sqlite.exec(cheddarUpdate)
   return { sqlite, db: { prepare(sql) { return { bind(...values) { return { async all() { return { success: true, results: sqlite.prepare(sql).all(...values) } } } } } } } }
 }
 function request(items, extra = {}) {
@@ -36,7 +38,7 @@ test('FR-010/012: migrated D1 menu exactly preserves all current menu IDs, names
   const { sqlite } = database(t)
   const rows = sqlite.prepare('SELECT m.id, m.name, m.base_price_cents, m.image_url, c.name AS category FROM menu_items m JOIN menu_categories c ON c.id=m.category_id WHERE m.is_active = 1 ORDER BY m.sort_order').all()
   const items = await readMenuSnapshot()
-  assert.equal(rows.length, 45)
+  assert.equal(rows.length, 46)
   assert.deepEqual(rows.map(row => ({ id: row.id, name: row.name, category: row.category, price: row.base_price_cents, image: row.image_url })), items.map(item => ({ id: item.id, name: item.name, category: item.category, price: Math.round(item.price * 100), image: item.image ?? null })))
 })
 
@@ -135,6 +137,7 @@ test('FR-010/012: owner extras quote in cents, migration is repeatable and forge
   sqlite.exec(extras)
   sqlite.exec(chutneyPrice)
   sqlite.exec(dipUpdate)
+  sqlite.exec(cheddarUpdate)
   const response = await quoteCart(request([{ id: 'garlic-chutney', quantity: 2, price: 0 }, { id: 'butter-bun', quantity: 3, price: 0 }, { id: 'spicy-dip', quantity: 1, price: 0 }]), db)
   assert.equal(response.status, 200)
   const quote = await response.json()

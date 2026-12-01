@@ -25,7 +25,7 @@ try {
   }
   const { PublicPreview } = await import(pathToFileURL(join(temporary, 'PublicPreview.mjs')))
   const items = await readMenuSnapshot()
-  if (items.length !== 45 || items.find(item => item.id === 'garlic-chutney')?.price !== 1 || items.find(item => item.id === 'spicy-dip')?.price !== 1.49 || items.some(item => item.id === 'chinese-bhel')) throw new Error('Menu does not match owner-approved corrections')
+  if (items.length !== 46 || items.find(item => item.id === 'garlic-chutney')?.price !== 1 || items.find(item => item.id === 'spicy-dip')?.price !== 1.49 || items.find(item => item.id === 'cheddar-cheese-slice')?.price !== 0.99 || items.some(item => item.id === 'chinese-bhel')) throw new Error('Menu does not match owner-approved corrections')
   const markup = renderToString(createElement(PublicPreview, { items }))
   const html = `<!doctype html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="description" content="Browse the TMC restaurant menu, food photos and prices by category."><title>TMC | Menu</title><link rel="icon" href="/images/tmc-logo.webp"><link rel="stylesheet" href="/styles.css"><script src="/menu.js" type="module"></script></head><body><div id="preview-root">${markup}</div><script id="menu-data" type="application/json">${JSON.stringify(items).replaceAll('<', '\\u003c')}</script></body></html>`
   if (/sk_test_|whsec_|mongodb\+srv:|\/api\/|#kitchen|#payment/.test(html)) throw new Error('Public preview boundary failed')

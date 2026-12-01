@@ -9071,6 +9071,7 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 	"dabeli-one": "/images/menu/dabeli.webp",
 	"chole-rice": "/images/menu/chole-rice.webp",
 	pop: "/images/menu/pop.webp",
+	"cheddar-cheese-slice": "/images/menu/cheddar-cheese-slice.webp",
 	"spicy-dip": "/images/menu/spicy-dip.webp",
 	"garlic-chutney": "/images/menu/garlic-chutney.webp",
 	"butter-bun": "/images/menu/butter-bun.webp",
@@ -9083,8 +9084,11 @@ var e = (e, t) => () => (t || (e((t = { exports: {} }).exports, t, t.exports), e
 function f(e) {
 	return d[e.id] ?? e.image;
 }
+function p(e, t) {
+	return e.category === t || e.id === "spicy-dip" && t === "Burgers & fries";
+}
 // src/menuChoices.ts
-var p = /* @__PURE__ */ new Set([
+var m = /* @__PURE__ */ new Set([
 	"samosa-two",
 	"samosa-chaat",
 	"chole-samosa-chaat",
@@ -9092,11 +9096,11 @@ var p = /* @__PURE__ */ new Set([
 	"dabeli-two",
 	"amul-cheese-dabeli"
 ]);
-function m(e) {
-	return p.has(e);
+function h(e) {
+	return m.has(e);
 }
 // node_modules/react/cjs/react-jsx-runtime.production.js
-var h = /* @__PURE__ */ e(((e) => {
+var g = /* @__PURE__ */ e(((e) => {
 	var t = Symbol.for("react.transitional.element");
 	function n(e, n, r) {
 		var i = null;
@@ -9111,37 +9115,37 @@ var h = /* @__PURE__ */ e(((e) => {
 		};
 	}
 	e.jsx = n, e.jsxs = n;
-})), g = (/* @__PURE__ */ e(((e, t) => {
-	t.exports = h();
+})), _ = (/* @__PURE__ */ e(((e, t) => {
+	t.exports = g();
 })))();
-function _({ items: e }) {
+function v({ items: e }) {
 	let t = [...new Set(e.map((e) => e.category))], [n, r] = (0, l.useState)("All"), [i, a] = (0, l.useState)(""), o = (0, l.useRef)(null), s = i.trim().toLowerCase(), c = t.map((t) => ({
 		name: t,
-		items: e.filter((e) => e.category === t && (n === "All" || n === t) && e.name.toLowerCase().includes(s))
+		items: e.filter((e) => p(e, t) && (n === "All" || n === t) && e.name.toLowerCase().includes(s))
 	})).filter((e) => e.items.length);
-	return /* @__PURE__ */ (0, g.jsxs)("div", {
+	return /* @__PURE__ */ (0, _.jsxs)("div", {
 		className: "restaurant-menu",
 		children: [
-			/* @__PURE__ */ (0, g.jsx)("a", {
+			/* @__PURE__ */ (0, _.jsx)("a", {
 				className: "skip-link",
 				href: "#menu",
 				children: "Skip to menu"
 			}),
-			/* @__PURE__ */ (0, g.jsxs)("header", {
+			/* @__PURE__ */ (0, _.jsxs)("header", {
 				className: "menu-brand",
-				children: [/* @__PURE__ */ (0, g.jsx)("img", {
+				children: [/* @__PURE__ */ (0, _.jsx)("img", {
 					src: "/images/tmc-logo.webp",
 					alt: "TMC — The Masala Coder",
 					width: "180",
 					height: "76"
-				}), /* @__PURE__ */ (0, g.jsx)("span", { children: "MENU" })]
+				}), /* @__PURE__ */ (0, _.jsx)("span", { children: "MENU" })]
 			}),
-			/* @__PURE__ */ (0, g.jsx)("nav", {
+			/* @__PURE__ */ (0, _.jsx)("nav", {
 				className: "menu-navigation",
 				"aria-label": "Menu categories",
-				children: /* @__PURE__ */ (0, g.jsx)("div", {
+				children: /* @__PURE__ */ (0, _.jsx)("div", {
 					className: "category-tabs",
-					children: ["All", ...t].map((e) => /* @__PURE__ */ (0, g.jsx)("button", {
+					children: ["All", ...t].map((e) => /* @__PURE__ */ (0, _.jsx)("button", {
 						type: "button",
 						"aria-pressed": n === e,
 						onClick: () => r(e),
@@ -9149,23 +9153,23 @@ function _({ items: e }) {
 					}, e))
 				})
 			}),
-			/* @__PURE__ */ (0, g.jsxs)("main", {
+			/* @__PURE__ */ (0, _.jsxs)("main", {
 				id: "menu",
 				className: "menu-content",
 				children: [
-					/* @__PURE__ */ (0, g.jsxs)("div", {
+					/* @__PURE__ */ (0, _.jsxs)("div", {
 						className: "menu-heading",
-						children: [/* @__PURE__ */ (0, g.jsx)("h1", { children: "Our menu" }), /* @__PURE__ */ (0, g.jsx)("span", { children: "CAD · Prices before tax" })]
+						children: [/* @__PURE__ */ (0, _.jsx)("h1", { children: "Our menu" }), /* @__PURE__ */ (0, _.jsx)("span", { children: "CAD · Prices before tax" })]
 					}),
-					/* @__PURE__ */ (0, g.jsxs)("div", {
+					/* @__PURE__ */ (0, _.jsxs)("div", {
 						className: "menu-search",
 						children: [
-							/* @__PURE__ */ (0, g.jsx)("label", {
+							/* @__PURE__ */ (0, _.jsx)("label", {
 								className: "sr-only",
 								htmlFor: "menu-search",
 								children: "Search menu"
 							}),
-							/* @__PURE__ */ (0, g.jsx)("input", {
+							/* @__PURE__ */ (0, _.jsx)("input", {
 								ref: o,
 								id: "menu-search",
 								type: "search",
@@ -9173,50 +9177,50 @@ function _({ items: e }) {
 								value: i,
 								onChange: (e) => a(e.target.value)
 							}),
-							i.length > 0 && /* @__PURE__ */ (0, g.jsx)("button", {
+							i.length > 0 && /* @__PURE__ */ (0, _.jsx)("button", {
 								className: "search-clear",
 								type: "button",
 								"aria-label": "Clear search",
 								onClick: () => {
 									a(""), o.current?.focus();
 								},
-								children: /* @__PURE__ */ (0, g.jsx)("span", {
+								children: /* @__PURE__ */ (0, _.jsx)("span", {
 									"aria-hidden": "true",
 									children: "×"
 								})
 							})
 						]
 					}),
-					/* @__PURE__ */ (0, g.jsxs)("p", {
+					/* @__PURE__ */ (0, _.jsxs)("p", {
 						className: "sr-only",
 						role: "status",
-						children: [c.reduce((e, t) => e + t.items.length, 0), " menu items"]
+						children: [new Set(c.flatMap((e) => e.items.map((e) => e.id))).size, " menu items"]
 					}),
-					c.map((e) => /* @__PURE__ */ (0, g.jsxs)("section", {
+					c.map((e) => /* @__PURE__ */ (0, _.jsxs)("section", {
 						className: "menu-category",
 						"aria-labelledby": `category-${t.indexOf(e.name)}`,
-						children: [/* @__PURE__ */ (0, g.jsx)("h2", {
+						children: [/* @__PURE__ */ (0, _.jsx)("h2", {
 							id: `category-${t.indexOf(e.name)}`,
 							children: e.name
-						}), /* @__PURE__ */ (0, g.jsx)("div", {
+						}), /* @__PURE__ */ (0, _.jsx)("div", {
 							className: "dish-grid",
-							children: e.items.map((e) => /* @__PURE__ */ (0, g.jsxs)("article", {
+							children: e.items.map((e) => /* @__PURE__ */ (0, _.jsxs)("article", {
 								className: "dish",
-								children: [/* @__PURE__ */ (0, g.jsx)("div", {
+								children: [/* @__PURE__ */ (0, _.jsx)("div", {
 									className: "dish-photo",
-									children: /* @__PURE__ */ (0, g.jsx)("img", {
+									children: /* @__PURE__ */ (0, _.jsx)("img", {
 										src: f(e),
 										alt: e.name,
 										width: "640",
 										height: "640",
 										loading: "lazy"
 									})
-								}), /* @__PURE__ */ (0, g.jsxs)("div", {
+								}), /* @__PURE__ */ (0, _.jsxs)("div", {
 									className: "dish-details",
 									children: [
-										/* @__PURE__ */ (0, g.jsx)("h3", { children: e.name }),
-										/* @__PURE__ */ (0, g.jsxs)("strong", { children: ["$", e.price.toFixed(2)] }),
-										m(e.id) && /* @__PURE__ */ (0, g.jsx)("span", {
+										/* @__PURE__ */ (0, _.jsx)("h3", { children: e.name }),
+										/* @__PURE__ */ (0, _.jsxs)("strong", { children: ["$", e.price.toFixed(2)] }),
+										h(e.id) && /* @__PURE__ */ (0, _.jsx)("span", {
 											className: "swaminarayan-label",
 											children: "Swaminarayan Available"
 										})
@@ -9225,7 +9229,7 @@ function _({ items: e }) {
 							}, e.id))
 						})]
 					}, e.name)),
-					!c.length && /* @__PURE__ */ (0, g.jsx)("p", {
+					!c.length && /* @__PURE__ */ (0, _.jsx)("p", {
 						role: "status",
 						className: "menu-empty",
 						children: "No dishes match your search."
@@ -9236,5 +9240,5 @@ function _({ items: e }) {
 	});
 }
 // src/publicPreviewClient.tsx
-var v = JSON.parse(document.getElementById("menu-data").textContent);
-(0, u.hydrateRoot)(document.getElementById("preview-root"), /* @__PURE__ */ (0, g.jsx)(_, { items: v }));
+var y = JSON.parse(document.getElementById("menu-data").textContent);
+(0, u.hydrateRoot)(document.getElementById("preview-root"), /* @__PURE__ */ (0, _.jsx)(v, { items: y }));

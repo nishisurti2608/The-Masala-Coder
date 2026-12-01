@@ -504,5 +504,15 @@
     "width": 1000,
     "height": 1000,
     "bytes": 54840
+  },
+  {
+    "source": "Generated cheddar cheese slice in TMC photo template",
+    "path": "/images/menu/cheddar-cheese-slice.webp",
+    "itemIds": [
+      "cheddar-cheese-slice"
+    ],
+    "width": 1000,
+    "height": 1000,
+    "bytes": 49696
   }
 ]

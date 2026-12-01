@@ -1,6 +1,6 @@
 // In-store menu: category browsing and photos, with no ordering controls.
 import { useRef, useState } from 'react'
-import { menuPhoto } from './menuPresentation'
+import { appearsInCategory, menuPhoto } from './menuPresentation'
 import { allowsSwaminarayan } from './menuChoices'
 
 type Item = { id: string; name: string; category: string; price: number; image?: string }
@@ -13,7 +13,7 @@ export function PublicPreview({ items }: { items: Item[] }) {
   const query = search.trim().toLowerCase()
   const groups = categories.map(name => ({
     name,
-    items: items.filter(item => item.category === name && (category === 'All' || category === name) && item.name.toLowerCase().includes(query)),
+    items: items.filter(item => appearsInCategory(item, name) && (category === 'All' || category === name) && item.name.toLowerCase().includes(query)),
   })).filter(group => group.items.length)
 
   return <div className="restaurant-menu">
@@ -29,7 +29,7 @@ export function PublicPreview({ items }: { items: Item[] }) {
         <input ref={searchInput} id="menu-search" type="search" placeholder="Search dishes" value={search} onChange={event => setSearch(event.target.value)} />
         {search.length > 0 && <button className="search-clear" type="button" aria-label="Clear search" onClick={() => { setSearch(''); searchInput.current?.focus() }}><span aria-hidden="true">×</span></button>}
       </div>
-      <p className="sr-only" role="status">{groups.reduce((count, group) => count + group.items.length, 0)} menu items</p>
+      <p className="sr-only" role="status">{new Set(groups.flatMap(group => group.items.map(item => item.id))).size} menu items</p>
       {groups.map(group => <section className="menu-category" key={group.name} aria-labelledby={`category-${categories.indexOf(group.name)}`}>
         <h2 id={`category-${categories.indexOf(group.name)}`}>{group.name}</h2>
         <div className="dish-grid">{group.items.map(item => <article className="dish" key={item.id}>
